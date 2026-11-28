@@ -290,7 +290,7 @@ class LegacyCompatibilityTest {
       assertDateParsing(new SSDateField(SSDateField.MMDDYYYY), "10/30/2026", "02/31/2026");
       assertDateParsing(new SSDateField(SSDateField.DDMMYYYY), "30/10/2026", "31/02/2026");
       assertDateParsing(new SSTimestampField(),
-          "2026-10-30 12:34:56.000 +00:00", "2026-02-31 12:34:56.000 +00:00");
+          "2026-10-30 12:34:56", "2026-02-31 12:34:56");
     });
   }
 
@@ -311,7 +311,30 @@ class LegacyCompatibilityTest {
         }
       };
       assertDateParsing(timestamp,
-          "2026-10-30 12:34:56.000 +00:00", "2026-02-31 12:34:56.000 +00:00");
+          "2026-10-30 12:34:56", "2026-02-31 12:34:56");
+    });
+  }
+
+  @Test
+  void defaultTimestampRoundTrip() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      SSTimestampField field = new SSTimestampField() {
+        @Override
+        public java.sql.JDBCType getColumnJDBCType() {
+          return java.sql.JDBCType.TIMESTAMP;
+        }
+      };
+      var timestamp = java.sql.Timestamp.valueOf("2026-11-23 10:15:30");
+      field.setValue(timestamp);
+      assertEquals("2026-11-23 10:15:30", field.getText());
+      assertTrue(field.isEditValid());
+      assertTrue(dev.visdb.seesaw.datasources.DateTime.dateTimeColumnValidate(
+          field.getText(), field));
+      Object parsed = org.junit.jupiter.api.Assertions.assertDoesNotThrow(
+          () -> field.getFormatter().stringToValue(field.getText()));
+      assertEquals(timestamp.getTime(), assertInstanceOf(java.util.Date.class, parsed).getTime());
+      assertThrows(ParseException.class,
+          () -> field.getFormatter().stringToValue("2026-11-23 10:15:30.000 +00:00"));
     });
   }
 
