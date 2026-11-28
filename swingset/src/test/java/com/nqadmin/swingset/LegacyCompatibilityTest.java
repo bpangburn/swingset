@@ -48,21 +48,27 @@ class LegacyCompatibilityTest {
          var statement = connection.createStatement()) {
       statement.execute("CREATE TABLE test_grid (id INTEGER PRIMARY KEY)");
       statement.execute("INSERT INTO test_grid VALUES (1)");
-      SwingUtilities.invokeAndWait(() -> {
-        try {
-          var rowSet = new com.nqadmin.rowset.JdbcRowSetImpl(connection);
-          rowSet.setCommand("SELECT id FROM test_grid");
-          rowSet.execute();
-          var model = SSUtils.findRowsModel(rowSet);
-          var legacyGrid = new SSDataGrid(rowSet);
-          var modernGrid = new SSDataGrid(model);
-          org.junit.jupiter.api.Assertions.assertSame(model, legacyGrid.getRowsModel());
-          org.junit.jupiter.api.Assertions.assertSame(model, modernGrid.getRowsModel());
-          org.junit.jupiter.api.Assertions.assertSame(rowSet, model.getRowSet());
-        } catch (java.sql.SQLException exception) {
-          throw new AssertionError(exception);
-        }
-      });
+      try {
+        SwingUtilities.invokeAndWait(() -> {
+          try {
+            var rowSet = new com.nqadmin.rowset.JdbcRowSetImpl(connection);
+            rowSet.setCommand("SELECT id FROM test_grid");
+            rowSet.execute();
+            var model = SSUtils.findRowsModel(rowSet);
+            var legacyGrid = new SSDataGrid(rowSet);
+            var modernGrid = new SSDataGrid(model);
+            org.junit.jupiter.api.Assertions.assertSame(model, legacyGrid.getRowsModel());
+            org.junit.jupiter.api.Assertions.assertSame(model, modernGrid.getRowsModel());
+            org.junit.jupiter.api.Assertions.assertSame(rowSet, model.getRowSet());
+          } catch (java.sql.SQLException exception) {
+            throw new AssertionError(exception);
+          }
+        });
+      } finally {
+        // Let queued Seesaw RowSet notifications run before closing JDBC.
+        SwingUtilities.invokeAndWait(() -> {});
+        SwingUtilities.invokeAndWait(() -> {});
+      }
     }
   }
 
