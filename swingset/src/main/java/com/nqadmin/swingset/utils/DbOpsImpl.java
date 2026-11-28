@@ -44,10 +44,8 @@ package com.nqadmin.swingset.utils;
 
 import java.awt.Container;
 import java.lang.System.Logger;
-import java.util.function.Consumer;
 
 import dev.visdb.seesaw.datasources.DbOps;
-import dev.visdb.seesaw.utils.JStuff;
 import dev.visdb.seesaw.utils.SsUtils;
 
 import static java.lang.System.Logger.Level.*;
@@ -72,7 +70,7 @@ public abstract class DbOpsImpl implements DbOps {
   /**
    * Logger for component
    */
-  protected static final Logger logger = JStuff.getLogger();
+  protected static final Logger logger = System.getLogger(DbOpsImpl.class.getName());
 
   /**
    * Screen where components to be cleared are located.
@@ -101,7 +99,7 @@ public abstract class DbOpsImpl implements DbOps {
   /**
    * In the specified container, clear/initialize SSComponents.
    * Typically done for a new record/row. Uses
-   * {@link SSUtils#visitSSComponents(Container, Consumer) }
+   * {@link SsUtils#visitSsComponents(Container, java.util.function.Consumer) }
    * to run {@link dev.visdb.seesaw.utils.SsComponent#cleanField() }.
    * <p>
    * This is done for all SwingSet components,
@@ -125,7 +123,7 @@ public abstract class DbOpsImpl implements DbOps {
   public void performPostInsertOps() {}
 
   /**
-   * @deprecated use performPostDeleteionOps(RowsModel)
+   * @deprecated use performPostDeletionOps(RowsModel)
    */
   @Deprecated
   public void performPostDeletionOps() {}

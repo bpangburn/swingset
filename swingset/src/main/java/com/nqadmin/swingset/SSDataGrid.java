@@ -49,6 +49,8 @@ import javax.swing.table.TableModel;
 
 import dev.visdb.seesaw.navigate.RowsModel;
 
+import static com.nqadmin.swingset.utils.SSUtils.findRowsModel;
+
 /**
  * See {@link dev.visdb.seesaw.SsTable}.
  */
@@ -59,6 +61,11 @@ public class SSDataGrid extends dev.visdb.seesaw.SsTable {
    */
   public SSDataGrid() {}
 
+  /** Create a grid bound to an existing rows model. */
+  public SSDataGrid(RowsModel rowsModel) {
+    super(rowsModel);
+  }
+
   /**
    * See {@link dev.visdb.seesaw.SsTable}
    * @param rowSet
@@ -66,7 +73,7 @@ public class SSDataGrid extends dev.visdb.seesaw.SsTable {
    */
   @Deprecated
   public SSDataGrid(RowSet rowSet) {
-    super(RowsModel.create(rowSet));
+    this(findRowsModel(rowSet));
   }
 
   /**

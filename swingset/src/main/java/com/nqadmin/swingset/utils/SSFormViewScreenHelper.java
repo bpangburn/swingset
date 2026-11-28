@@ -43,7 +43,6 @@ import java.lang.System.Logger.Level;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import javax.sql.RowSet;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -56,7 +55,6 @@ import com.nqadmin.swingset.SSTextField;
 
 import dev.visdb.seesaw.navigate.RowsAction.Navigation;
 import dev.visdb.seesaw.navigate.RowsModel;
-import dev.visdb.seesaw.utils.JStuff;
 
 import static java.lang.System.Logger.Level.*;
 
@@ -91,9 +89,7 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
      */
     @Override
     public boolean allowDelete() {
-      boolean allow;
-      allow = ssDBNavAllowDeletion();
-      return allow;
+      return ssDBNavAllowDeletion();
     }
 
     /**
@@ -102,9 +98,7 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
      */
     @Override
     public boolean allowInsert() {
-      boolean allow;
-      allow = ssDBNavAllowInsertion();
-      return allow;
+      return ssDBNavAllowInsertion();
     }
 
     /**
@@ -113,9 +107,7 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
      */
     @Override
     public boolean allowUpdate() {
-      boolean allow;
-      allow = ssDBNavAllowUpdate();
-      return allow;
+      return ssDBNavAllowUpdate();
     }
 
     /**
@@ -256,7 +248,7 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
     }
   }
 
-  private static final Logger logger = JStuff.getLogger();
+  private static final Logger logger = System.getLogger(SSFormViewScreenHelper.class.getName());
 
   private SSDBComboBox comboNav; // Combo navigator.
   private String comboNavDisplayColumn1
@@ -531,10 +523,7 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
    * @throws Exception exception thrown while initializing rowset
    */
   private void initRowsModel() throws SQLException, Exception {
-    RowSet rs = getNewRowSet(getConnection());
-    rs.setCommand(getRowsetQuery());
-    rs.execute();
-    setRowsModel(RowsModel.create(rs, new FormHelperSSDBNavImpl(this)));
+    initializeRowsModel(new FormHelperSSDBNavImpl(this));
   }
 
   /**
