@@ -281,11 +281,8 @@ public class SSTextField extends SsTextField {
           final int length = SSTextField.this.getText().length();
           if (mask(ke)) {
             final int newLength = SSTextField.this.getText().length();
-            if (newLength > length) {
-              SSTextField.this.setCaretPosition(position + 1);
-            } else {
-              SSTextField.this.setCaretPosition(position);
-            }
+            int adjustedPosition = newLength > length ? position + 1 : position;
+            SSTextField.this.setCaretPosition(Math.min(adjustedPosition, newLength));
           }
 
         }
