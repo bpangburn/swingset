@@ -55,7 +55,7 @@
 	</scm>
 
 	<dependencies>
-			<dependency>
+		<dependency>
 			<groupId>com.nqadmin.rowset</groupId>
 			<artifactId>jdbcrowsetimpl</artifactId>
 		</dependency>
@@ -71,40 +71,10 @@
                   <groupId>dev.visdb.seesaw.contrib</groupId>
                   <artifactId>lgooddatepicker</artifactId>
                 </dependency>
-		<dependency>
-			<groupId>com.raelity.3rdparty.com.glazedlists</groupId>
-			<artifactId>glazedlists</artifactId>
-		</dependency>
-                <dependency>
-                    <groupId>com.raelity.3rdparty.org.netbeans</groupId>
-                    <artifactId>util-lookup</artifactId>
-                </dependency>
-		<dependency>
-			<groupId>com.google.guava</groupId>
-			<artifactId>guava</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.raelity.jdk</groupId>
-			<artifactId>table-sort-header-renderer</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.raelity.lib</groupId>
-			<artifactId>weak-event-bus-receiver</artifactId>
-		</dependency>
 
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-core</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -126,41 +96,8 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 			</plugin>
 
-                        <!-- include following for display-variable-value -->
-                        <plugin>
-                            <groupId>org.apache.maven.plugins</groupId>
-                            <artifactId>maven-antrun-plugin</artifactId>
-                        </plugin>
 		</plugins>
 	</build>
 
-	<profiles>
-		<!-- Hopefully we can comment this out now that we're requiring Java 11+.
-		<profile>
-			<id>java-9-plus</id>
-			<activation>
-				<jdk>[1.9,)</jdk>
-			</activation>
-			<build>
-				<pluginManagement>
-					<plugins>
-						<plugin>
-							<groupId>org.apache.maven.plugins</groupId>
-							<artifactId>maven-javadoc-plugin</artifactId>
-							<configuration>
-								<additionalOptions>-html5</additionalOptions>
-								<doclint>all,-missing,-html</doclint>
-								<links>
-									<link>
-										https://javadoc.io/static/com.raelity.3rdparty.com.glazedlists/glazedlists/${version.glazedlists}</link>
-								</links>
-							</configuration>
-						</plugin>
-					</plugins>
-				</pluginManagement>
-			</build>
-		</profile>
-		-->
-	</profiles>
 
 </project>

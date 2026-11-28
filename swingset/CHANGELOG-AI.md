@@ -61,6 +61,16 @@ Long-term project themes include:
 # Release history, newest first
 
 
+## SwingSet 5.1.0-SNAPSHOT — Unreleased
+
+The wrapper modernization (#304–#308) delegates component behavior to Seesaw while retaining SwingSet compatibility APIs and the NQADMIN shared-connection RowSet implementation. Highlights include global initialization/decorators, new field and combo wrappers, improved demo and helpers, shared RowsModel binding, timestamp validation, regression coverage and streamlined Maven packaging. See the maintainer and POM changelogs for specifics.
+
+## SwingSet 4.0.14 — Unreleased (separate maintenance branch)
+
+- SQL DATE clipboard paste accepts mm/dd/yyyy (#294).
+- Empty clipboard columns and blank-row insertion preserve alignment (#295, #296).
+- These fixes are recorded for SS-4; SS-5 delegates grid paste to Seesaw and is not asserted to contain the same implementation.
+
 ## SwingSet 4.0.13 — Released 2026-06-12
 
 Tag/commit: pending. Reviewed from the `4.0.13-SNAPSHOT` branch compared with `swingset-4.0.12`.

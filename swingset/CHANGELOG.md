@@ -7,6 +7,23 @@ Maven, and plugin version changes beginning with SwingSet 4.0.11 are tracked sep
 in [`CHANGELOG-POMS.md`](CHANGELOG-POMS.md).
 
 
+## SwingSet 5.1.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
+
+1. Modernized SwingSet as a compatibility layer over Seesaw 0.5.2; retained legacy component names, formatted-field hierarchy, screen helpers and NQADMIN JdbcRowSetImpl shared-connection support.
+2. Added application initialization and decorator configuration through SSUtils, including decorator panels, global styles and border colors.
+3. Added SwingSet wrappers for two-column combo boxes, percent, SSN, time and LGoodDatePicker fields; updated the demo to use them.
+4. Simplified demo database initialization and command-line options, improved screen placement, validation examples and helper-window behavior.
+5. Consolidated shared screen-helper initialization and numeric field behavior; legacy SSDataGrid constructors reuse the existing RowsModel for a RowSet.
+6. Adopted Seesaw's corrected default timestamp format (local date-time at second precision, without offset); added round-trip and compatibility tests.
+7. Fixed standalone demo packaging to merge Seesaw provider registrations; see CHANGELOG-POMS.md. Modernization PRs: #304–#308.
+
+## SwingSet 4.0.14 — Unreleased (maintenance branch)
+
+These changes are on the separate 4.0.14-SNAPSHOT branch, not a claim that the SS-4 implementation was ported to SS-5.
+
+1. Fixed clipboard paste into SQL DATE grid cells to accept mm/dd/yyyy using the existing date conversion helper (#294).
+2. Preserved empty clipboard fields and row alignment, including blank rows during insertion (#295, #296).
+
 ## SwingSet 4.0.13 — Released 2026-06-12
 
 1. SwingSet 4.0.13 is primarily a release-preparation, dependency, build-tool, and
