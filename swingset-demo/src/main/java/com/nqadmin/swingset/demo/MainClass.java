@@ -477,7 +477,7 @@ public class MainClass extends JFrame {
     System.err.printf("java:%s vm:%s date:%s os:%s\n", System.getProperty("java.version"),
                       System.getProperty("java.vm.version"),
                       System.getProperty("java.version.date"), System.getProperty("os.name"));
-    System.err.printf("SwingSet: %s\n", Version.get().toString());
+    System.err.printf("Seesaw: %s\n", Version.get().toString());
 
     try {
       for (SyncProvider sp : Collections.list(SyncFactory.getRegisteredProviders())) {

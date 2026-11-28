@@ -7,6 +7,17 @@ Latest non-beta versions were originally determined based on review of
 
 Starting with SwingSet 4.0.11, POM updates are tracked in this separate file.
 
+## SwingSet 5.1.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
+
+- Seesaw and its SimpleValidation/LGoodDatePicker contributions: 0.5.2 (local upstream build until published).
+- Frgaal 25.0.0; Java source 25, target 17; Maven minimum 3.9.6. Retain Eclipse m2e configuration.
+- NQADMIN JdbcRowSetImpl 1.0.4 in both modules; removed the demo's 1.0.3 override.
+- Removed redundant direct library dependencies on GlazedLists, Guava, util-lookup, table-sort-header-renderer and weak-event-bus-receiver; Seesaw supplies them transitively. Demo declares Guava and util-lookup directly.
+- Removed unused Mockito dependencies and obsolete POM configuration; retained JUnit Jupiter 5.14.4 and H2 2.5.252 (test scope in library).
+- Retained Log4j 2.26.1 and existing security/release profiles; corrected Javadoc release property.
+- Replaced Assembly 3.8.0 with Shade 3.6.2 and Log4j Shade transformer 0.2.0 for the standalone demo. Merge service/namedservice registrations, logging cache and overlapping license/notice/dependency text; exclude module descriptors and invalidated signatures. Preserve executable classifier and multi-release manifest.
+- PR #308; no dependency version changes outside the documented alignment and packaging plugins.
+
 ## SwingSet 4.0.13 — Released 2026-06-12
 
 ### All modules — Java and Maven version
