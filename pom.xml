@@ -71,7 +71,8 @@
 		<version.maven-deploy-plugin>3.2.0</version.maven-deploy-plugin>
 		<version.maven-site-plugin>4.0.0-M16</version.maven-site-plugin>
 		<version.maven-gpg-plugin>3.2.8</version.maven-gpg-plugin>
-		<version.maven-assembly-plugin>3.8.0</version.maven-assembly-plugin>
+		<version.maven-shade-plugin>3.6.2</version.maven-shade-plugin>
+		<version.log4j-shade-transformer>0.2.0</version.log4j-shade-transformer>
 
 		<!-- Security -->
 		<version.dependency-check-maven>13.0.0</version.dependency-check-maven>
@@ -322,8 +323,8 @@
 
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-assembly-plugin</artifactId>
-					<version>${version.maven-assembly-plugin}</version>
+					<artifactId>maven-shade-plugin</artifactId>
+					<version>${version.maven-shade-plugin}</version>
 				</plugin>
 
 				<!-- OWASP (managed; executed only in -Psecurity-scan) -->
