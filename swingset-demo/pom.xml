@@ -20,10 +20,9 @@
 
   <name>swingset-demo</name>
   <description>Demo for SwingSet using SeeSaw</description>
-  <url>https://github.com/errael/visdb</url>
+  <url>https://github.com/bpangburn/swingset</url>
 
   <properties>
-    <version.jdbcrowsetimpl>1.0.3</version.jdbcrowsetimpl>
     <!-- Never publish demo artifacts to Maven Central -->
     <maven.deploy.skip>true</maven.deploy.skip>
     <exec.mainClass>com.nqadmin.swingset.demo.MainClass</exec.mainClass>
@@ -88,6 +87,16 @@
       <artifactId>raelity-lib</artifactId>
     </dependency>
 
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>com.raelity.3rdparty.org.netbeans</groupId>
+      <artifactId>util-lookup</artifactId>
+    </dependency>
+
     <!--
             log4j-jpl: "The Log4j 2 JDK Logging Adapter allow
             to route all System.Logger events to Log4j 2 APIs."
@@ -106,7 +115,6 @@
     </dependency>
 
     <dependency>
-      <!-- TODO: don't include simplevalidation -->
       <groupId>com.raelity.logman</groupId>
       <artifactId>logman-core</artifactId>
     </dependency>
@@ -138,8 +146,7 @@
             <configuration>
               <archive>
                 <manifest>
-                  <mainClass>
-                    dev.visdb.swingset.demo.MainClass</mainClass>
+                  <mainClass>${exec.mainClass}</mainClass>
                 </manifest>
                 <manifestEntries>
                   <Multi-Release>true</Multi-Release>
