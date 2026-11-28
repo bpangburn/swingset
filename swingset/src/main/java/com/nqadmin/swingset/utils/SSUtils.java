@@ -178,9 +178,6 @@ public class SSUtils {
   /** Put this in the global lookup to create debug row set listeners */
   public static class DebugRowSetListenerFlag {}
 
-  // public static Container findRoot(Component c) {
-  // 	return null;
-  // }
 
   /**
    * Notify the user of something...
@@ -188,8 +185,6 @@ public class SSUtils {
   // TODO: add option to flash window/panel...
   public static void beep() {
     SsUtils.beep();
-    // TODO:
-    // UIManager.getLookAndFeel().provideErrorFeedback(JFormattedTextField.this);
   }
 
   /**
@@ -261,7 +256,6 @@ public class SSUtils {
    * @throws SQLException
    */
   // TODO: isKey: lookup specializations for databases to access special result set info.
-  //public static List<KeyInfo> getPrimaryKeyInfoForTable(RSC comp)
   public static List<KeyInfo> getPrimaryKeyInfoForTable(RowSet rs, int colIdx) throws SQLException {
     return SsUtils.getPrimaryKeyInfoForTable(rs, colIdx);
   }

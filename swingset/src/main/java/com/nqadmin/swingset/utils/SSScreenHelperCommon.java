@@ -84,7 +84,7 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
    * ASSUMES that -998877 would never be a primary/foreign key value.
    */
   // TODO: find a better way
-  public final static long hopefullyNoPKValue = -998877;
+  public static final long hopefullyNoPKValue = -998877;
 
   /** Logger for component */
   private static final Logger logger = System.getLogger(SSScreenHelperCommon.class.getName());
@@ -105,9 +105,6 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
 
   private Container parentContainer = null; // container/window from which current screen was opened
 
-  //	private String fullSQL = null; // Full SQL for rowset
-  //	private String selectSQL = null; // SELECT CLAUSE FOR RECORDSET SUCH THAT selectSQL + parentID + " " + orderBySQL IS A VALID QUERY
-  //	private String orderBySQL = null; // ORDER BY CLAUSE FOR RECORDSET INCLUDING AT LEAST A SEMICOLON
 
   /**
    * Creates a SSScreenHelperCommon based on an JInternalFrame with the specified title,
@@ -227,12 +224,6 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
     return readOnlyStatement;
   }
 
-//  /**
-//   * @param connectionOrDataSource either Connection or String dataSourceName
-//   * @return a new rowset
-//   * @throws java.sql.SQLException
-//   */
-//  protected abstract RowSet getNewRowSet(Object connectionOrDataSource) throws SQLException;
 
   /**
    * Builds and returns custom menu bar and with applicable listeners.
@@ -521,7 +512,6 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
     final Component[] components = _container.getComponents();
     int i;
     for (i = 0; i < components.length; i++) {
-      // if (_callingClass.isInstance(components[i])) {
       if (getClass().isInstance(components[i])) {
         break;
       }
@@ -610,22 +600,20 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
    * bindComponents().
    */
   protected abstract void updateSSDBComboBoxes();
-  
-//=====================================================================================
-//2026-04-28_BP: The code BELOW is needed for SwingSet 4.0.x compatibility
-//=====================================================================================
-  
+
+  // SwingSet 4.x compatibility methods
+
   /**
    * TODO: 2026-04-28_BP: We may want to add/use code from:
    * com.nqadmin.swingset.demo.DemoUtil.getNewRowSet(Connection) to have more
    * flexible connection/rowset options.
-   * 
+   *
    * For now, I'm just hard-coding this to assume that connectionOrDataSource is a
    * java.sql.Connection and returning a com.nqadmin.rowset.JdbcRowSetImpl rowset.
-   * 
+   *
    * Don't want to implement in SSFormViewScreenHelper and/or
    * SSDataGridScreenHelper or screens that extend them.
-   * 
+   *
    * @param connectionOrDataSource either Connection or String dataSourceName
    * @return a new rowset
    * @throws java.sql.SQLException
@@ -644,8 +632,5 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
     return getRootFrame();
   }
 
-//=====================================================================================
-//2026-04-28_BP: The code ABOVE is needed for SwingSet 4.0.x compatibility
-//=====================================================================================
-   
+
 }

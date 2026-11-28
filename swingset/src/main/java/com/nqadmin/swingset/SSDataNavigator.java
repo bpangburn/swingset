@@ -349,10 +349,8 @@ public class SSDataNavigator extends SsDataNavigator {
   public SSDataNavigator(final RowSet rowSet, final Dimension buttonSize) {
     this(findRowsModel(rowSet), buttonSize);
   }
-  
-//=====================================================================================
-//2026-01-12_BP: The code BELOW is needed for SwingSet 4.0.x compatibility
-//===================================================================================== 
+
+  // SwingSet 4.x compatibility methods
 
   /**
    * Returns the RowSet being used.
@@ -366,7 +364,7 @@ public class SSDataNavigator extends SsDataNavigator {
 
   /**
    * Find out if the specified RowSet is on the insert row.
-   * 
+   *
    * @param rs get state for this RowSet
    * @return true if on the insert row
    * @deprecated use {@link #isOnInsertRow()}
@@ -448,8 +446,5 @@ public class SSDataNavigator extends SsDataNavigator {
     undoButton.doClick();
   }
 
-//=====================================================================================
-//2026-01-12_BP: The code ABOVE is needed for SwingSet 4.0.x compatibility
-//=====================================================================================
-  
-} // end public class SSDataNavigator extends JPanel {
+
+}

@@ -61,7 +61,6 @@ import dev.visdb.seesaw.datasources.DbOps;
 /**
  * Helper class for designing SSDataGrid screens.
  */
-//public abstract class SSDataGridScreenHelper extends JInternalFrame {
 @SuppressWarnings("serial")
 public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
   private static final Logger logger = System.getLogger(SSDataGridScreenHelper.class.getName());
@@ -203,7 +202,6 @@ public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
                   columnValue
                       = (String) dataGrid.getValueAt(dataGrid.getSelectedRow(), _columns[i]);
                 }
-                //final Integer linkID = (Integer)dataGrid.getValueAt(dataGrid.getSelectedRow(),_columns[i]);
                 try {
                   Runtime.getRuntime().exec(new String[] {ssProps.getProperty("Browser"),
                                                           _urlPrefixesForColumns[i] + columnValue});
@@ -354,7 +352,6 @@ public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
       // ADD DATAGRID TO CONTAINER
       //  - PUT INSIDE OF A JSCROLLPANE SO WE HAVE SCROLL BARS WHEN NEEDED
       //  - WITHOUT THE JSCROLLPANE, SOMETIMES THE COLUMN HEADERS DON'T RENDER
-      //getContentPane().add(dataGrid);
       if (getParentContainer() == null) {
         getContentPane().add(dataGrid.getComponent());
       } else {
@@ -362,7 +359,6 @@ public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
       }
 
       // SET CELL ENABLING/DISABLING
-      //			setActivateDeactivate();
       configureSSCellEditing();
 
       // ADD SCREEN LISTENERS
@@ -373,7 +369,6 @@ public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
 
       // MAKE SCREEN VISIBLE
       // USER HAS TO DECIDE WHEN TO SHOW THE SCREEN
-      //			showUp(getParentContainer());
 
     } catch (final SQLException se) {
       logger.log(Level.ERROR, "SQL Exception.", se);

@@ -63,7 +63,7 @@ public class SSDBComboBox extends SsDbComboBox2<Long, Object, Object>
    * Builder.
    */
   public static class Builder extends SsDbComboBox2.AbstractBuilder<Long, Object, Object, Builder> {
-    /** defaults to ModelTYpe.GLAZED */
+    /** defaults to ModelType.GLAZED */
     public Builder() {
       super.modelType(ModelType.GLAZED);
       // SeeSaw requires both names during construction. SwingSet 4 allowed an
@@ -140,7 +140,6 @@ public class SSDBComboBox extends SsDbComboBox2<Long, Object, Object>
    */
   @Override
   public Item getChosenItem() {
-    //   return new Item(getChosenKey(), getChosenDisplayValue());
     Optional<Item> item = super.getChosenItem((remodel, lItem) -> {
       return new Item(remodel.getKey(lItem), remodel.getDisplayValue(lItem),
           super.hasD2() ? remodel.getD2(lItem) : Item2.NO_D2);

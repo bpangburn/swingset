@@ -53,7 +53,7 @@ import dev.visdb.seesaw.models.Item1;
 
 /**
  * This class provides a ComboBox with an Integer key and String value.
- * See {@link dev.visdb.seesaw.SsComboBox2} for detailed documentation.
+ * See {@link SsComboBox1} for detailed documentation.
  */
 @SuppressWarnings("serial")
 public class SSComboBox extends SsComboBox1<Integer, String>
@@ -109,7 +109,6 @@ public class SSComboBox extends SsComboBox1<Integer, String>
    */
   @Override
   public Item getChosenItem() {
-    //   return new Item(getChosenKey(), getChosenDisplayValue());
     Optional<Item> item = super.getChosenItem((remodel, lItem) -> {
       return new Item(remodel.getKey(lItem), remodel.getDisplayValue(lItem));
     });
@@ -195,4 +194,4 @@ public class SSComboBox extends SsComboBox1<Integer, String>
       super(key, displayValue);
     }
   }
-} // end public class SSComboBox
+}
