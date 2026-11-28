@@ -65,6 +65,11 @@ Long-term project themes include:
 
 Development notes for this snapshot will be added as changes are merged.
 
+## SwingSet 4.0.14 — Unreleased
+
+- SQL DATE clipboard paste accepts `mm/dd/yyyy` (#294).
+- Clipboard paste preserves empty fields and row alignment, including blank rows during insertion (#295, #296).
+
 ## SwingSet 4.0.13 — Released 2026-06-12
 
 Tag/commit: `swingset-4.0.13` / `ee2f51c`. Reviewed from the `4.0.13-SNAPSHOT` branch compared with `swingset-4.0.12`.
