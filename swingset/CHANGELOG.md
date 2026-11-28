@@ -9,7 +9,9 @@ in [`CHANGELOG-POMS.md`](CHANGELOG-POMS.md).
 
 ## SwingSet 4.0.14 — Unreleased
 
-1. Development snapshot for the next 4.0.x release; changes will be documented here as they are merged.
+1. Fixed clipboard paste into SQL DATE cells to accept `mm/dd/yyyy` using the existing `SSTableModel` date conversion helper ([#294](https://github.com/bpangburn/swingset/pull/294)).
+2. Preserve empty clipboard fields and row/column alignment ([#295](https://github.com/bpangburn/swingset/pull/295)).
+3. Preserve blank source row alignment during record insertion; add regression tests ([#296](https://github.com/bpangburn/swingset/pull/296)).
 
 ## SwingSet 4.0.13 — Released 2026-06-12
 
