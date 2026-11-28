@@ -43,6 +43,30 @@ class LegacyCompatibilityTest {
   }
 
   @Test
+  void legacyGridReusesExistingRowsModel() throws Exception {
+    try (var connection = java.sql.DriverManager.getConnection("jdbc:h2:mem:legacy_grid");
+         var statement = connection.createStatement()) {
+      statement.execute("CREATE TABLE test_grid (id INTEGER PRIMARY KEY)");
+      statement.execute("INSERT INTO test_grid VALUES (1)");
+      SwingUtilities.invokeAndWait(() -> {
+        try {
+          var rowSet = new com.nqadmin.rowset.JdbcRowSetImpl(connection);
+          rowSet.setCommand("SELECT id FROM test_grid");
+          rowSet.execute();
+          var model = SSUtils.findRowsModel(rowSet);
+          var legacyGrid = new SSDataGrid(rowSet);
+          var modernGrid = new SSDataGrid(model);
+          org.junit.jupiter.api.Assertions.assertSame(model, legacyGrid.getRowsModel());
+          org.junit.jupiter.api.Assertions.assertSame(model, modernGrid.getRowsModel());
+          org.junit.jupiter.api.Assertions.assertSame(rowSet, model.getRowSet());
+        } catch (java.sql.SQLException exception) {
+          throw new AssertionError(exception);
+        }
+      });
+    }
+  }
+
+  @Test
   void comboBoxLegacyNamesDelegateToSeeSaw() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       SSComboBox combo = new SSComboBox();
