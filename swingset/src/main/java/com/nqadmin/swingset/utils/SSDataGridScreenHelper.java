@@ -355,10 +355,11 @@ public abstract class SSDataGridScreenHelper extends SSScreenHelperCommon {
       //  - PUT INSIDE OF A JSCROLLPANE SO WE HAVE SCROLL BARS WHEN NEEDED
       //  - WITHOUT THE JSCROLLPANE, SOMETIMES THE COLUMN HEADERS DON'T RENDER
       //getContentPane().add(dataGrid);
+      final java.awt.Component gridComponent = decorateGridComponent(dataGrid.getComponent());
       if (getParentContainer() == null) {
-        getContentPane().add(dataGrid.getComponent());
+        getContentPane().add(gridComponent);
       } else {
-        getParentContainer().add(dataGrid.getComponent());
+        getParentContainer().add(gridComponent);
       }
 
       // SET CELL ENABLING/DISABLING
