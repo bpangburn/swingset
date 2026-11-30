@@ -43,6 +43,7 @@
 package com.nqadmin.swingset.utils;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.System.Logger;
 import java.util.Map.Entry;
 import java.util.Properties;
@@ -75,15 +76,19 @@ public class SSProperties {
    *
    * @return SwingSet properties object
    */
-  public static Properties getProperties() {
+  public static synchronized Properties getProperties() {
     if (ssProps == null) {
-      ssProps = new Properties();
-      try {
-        ssProps.load(SSProperties.class.getClassLoader().getResourceAsStream(ssPropsFileName));
-
+      Properties properties = new Properties();
+      try (InputStream input = SSProperties.class.getClassLoader().getResourceAsStream(ssPropsFileName)) {
+        if (input == null) {
+          logger.log(ERROR, "Unable to find SwingSet properties file: " + ssPropsFileName);
+        } else {
+          properties.load(input);
+        }
       } catch (final IOException _ioe) {
         logger.log(ERROR, "Unable to load SwingSet properties file.", _ioe);
       }
+      ssProps = properties;
     }
 
     return ssProps;
