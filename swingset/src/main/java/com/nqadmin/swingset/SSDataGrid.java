@@ -116,16 +116,14 @@ public class SSDataGrid extends dev.visdb.seesaw.SsTable {
   public void setSSDataValue(SSDataValue dataValue) {
     super.setSsDataValue(dataValue);
   }
-  
-//=====================================================================================
-//2026-01-12_BP: The code BELOW is needed for SwingSet 4.0.x compatibility
-//=====================================================================================     
+
+  // SwingSet 4.x compatibility methods
 
   /**
    * Sets the column numbers that should be hidden.
-   * 
-   * @param _columnNumbers columms to hide
-   * @deprecated use setHiddenColumns(List)}
+   *
+   * @param _columnNumbers columns to hide
+   * @deprecated use {@code setHiddenColumns(List)}
    */
   @Deprecated
   public void setHiddenColumns(final int[] _columnNumbers) {
@@ -137,15 +135,14 @@ public class SSDataGrid extends dev.visdb.seesaw.SsTable {
   }
 
   /**
-   * Sets the column numbers that should be hidden.
-   * 
+   * Sets the column names that should be hidden.
+   *
    * @param _columnNames names
    * @throws SQLException SQL Exception
-   * @deprecated use SetHiddenColumnsByName
+   * @deprecated use {@code setHiddenColumnsByName}
    */
   @Deprecated
   public void setHiddenColumns(final String[] _columnNames) throws SQLException {
-    // TODO: does null need to be supported?
     if (_columnNames == null) {
       super.setHiddenColumnsByName(Collections.emptyList());
       return;
@@ -167,8 +164,5 @@ public class SSDataGrid extends dev.visdb.seesaw.SsTable {
     getModel().setSSDataGridHandler(_dataGridHandler);
   }
 
-//=====================================================================================
-//2026-01-12_BP: The code ABOVE is needed for SwingSet 4.0.x compatibility
-//=====================================================================================   
-    
+
 }

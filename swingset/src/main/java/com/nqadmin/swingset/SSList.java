@@ -113,7 +113,10 @@ of {@link dev.visdb.seesaw.models.SSDbArray}
     super.setDisplayValues(options, mappings);
   }
 
-  /** SwingSet 4 array overload for SeeSaw display values and keys. */
+  /**
+   * SwingSet 4 array overload for SeeSaw display values and keys.
+   * @return {@code true} on normal completion, retained for compatibility
+   */
   public boolean setOptions(String[] options, Object[] mappings) {
     super.setDisplayValues(Arrays.asList(options), mappings == null ? null : Arrays.asList(mappings));
     return true;

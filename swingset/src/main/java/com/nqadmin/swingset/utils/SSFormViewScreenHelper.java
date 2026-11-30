@@ -61,7 +61,6 @@ import static java.lang.System.Logger.Level.*;
 /**
  * Helper class for designing SwingSet Form View screens.
  */
-//public abstract class SSFormViewScreenHelper extends JInternalFrame {
 @SuppressWarnings("serial")
 public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
   /**
@@ -207,7 +206,6 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
       logger.log(DEBUG, "");
       super.performPreInsertOps(); // THIS CALL RECURSIVELY CLEARS ALL OF THE COMPONENT VALUES
       // DATA NAVIGATOR SHOULD DISABLE COMBO NAVIGATOR
-      //retrieveAndSetNewPrimaryKey();
       txtPrimaryKey.setText(retrieveNewPrimaryKey());
       try {
         setDefaultValues();
@@ -264,7 +262,6 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
   private boolean requeryAfterInsertOrDelete
       = false; // for some databases like H2, you have to call .execute() on the rowset following insertion or deletion
 
-  //private SSTextField txtParentID = new SSTextField(); // Always keep a SSTextField with the parent ID.
   private SSTextField txtPrimaryKey
       = new SSTextField(); // Always keep a SSTextField with the primary key.
 
@@ -585,7 +582,6 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
 
       // MAKE SCREEN VISIBLE
       // THIS SHOULD HAPPEN SEPARATELY FROM INITIALIZING OF SCREEN
-      //			showUp(getParentContainer());
 
     } catch (final SQLException se) {
       logger.log(Level.ERROR, "SQL Exception.", se);
