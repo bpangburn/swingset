@@ -55,6 +55,7 @@ import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import dev.visdb.seesaw.datasources.DbOps;
@@ -128,6 +129,58 @@ public abstract class SSScreenHelperCommon extends JInternalFrame {
    * @throws Exception exception thrown while adding core screen listeners
    */
   protected abstract void addCoreListeners() throws Exception;
+
+  /**
+   * Whether this helper automatically enables border/background decoration.
+   * Override to return false for screens that manage decoration themselves.
+   */
+  protected boolean isAutomaticDecorationEnabled() {
+    return true;
+  }
+
+  /**
+   * Register an existing panel without replacing its layout or its children.
+   * SimpleValidation requires its own specialized panel and remains explicit.
+   */
+  static boolean registerDecoratorPanel(final JPanel panel) {
+    var style = dev.visdb.seesaw.utils.Globals.getOption(
+        dev.visdb.seesaw.decorators.Decorator.DecoratorStyle.class);
+    if (style != dev.visdb.seesaw.decorators.Decorator.DecoratorStyle.BORDER
+        && style != dev.visdb.seesaw.decorators.Decorator.DecoratorStyle.BACKGROUND) {
+      return false;
+    }
+    var utilsPanel = dev.visdb.seesaw.utils.SsUtils.findDecoratorPanel(panel);
+    if (utilsPanel != null) {
+      return true;
+    }
+    for (Component child : panel.getComponents()) {
+      if (dev.visdb.seesaw.utils.SsUtils.findDecoratorPanel(child) == panel) {
+        return true;
+      }
+    }
+    dev.visdb.seesaw.utils.SsUtils.createDecoratorPanelKey(panel, style);
+    return true;
+  }
+
+  /** Enable decoration on the current form content pane without changing its identity. */
+  protected void enableFormDecoration() {
+    if (isAutomaticDecorationEnabled() && getContentPane() instanceof JPanel panel) {
+      registerDecoratorPanel(panel);
+    }
+  }
+
+  /** Wrap only the grid, leaving the embedding container and its layout alone. */
+  protected Component decorateGridComponent(final Component component) {
+    if (!isAutomaticDecorationEnabled()) {
+      return component;
+    }
+    var panel = new JPanel(new java.awt.BorderLayout());
+    if (!registerDecoratorPanel(panel)) {
+      return component;
+    }
+    panel.add(component, java.awt.BorderLayout.CENTER);
+    return panel;
+  }
 
   /**
    * Method to allow Developer to add custom listeners to a SwingSet screen.

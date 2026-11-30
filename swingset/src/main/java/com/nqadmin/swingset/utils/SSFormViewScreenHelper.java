@@ -546,8 +546,14 @@ public abstract class SSFormViewScreenHelper extends SSScreenHelperCommon {
       // INITIALIZE and BIND SCREEN COMPONENTS
       bindComponents();
 
+      // REGISTER THE CONTENT PANE BEFORE ADDING BOUND COMPONENTS
+      enableFormDecoration();
+
       // ADD COMPONENTS TO SCREEN
       addComponents();
+
+      // A SUBCLASS MAY HAVE REPLACED THE CONTENT PANE
+      enableFormDecoration();
 
       // DISABLE & RIGHT JUSTIFY PRIMARY KEY
       getTxtPrimaryKey().setEnabled(false);
