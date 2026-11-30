@@ -17,6 +17,8 @@ in [`CHANGELOG-POMS.md`](CHANGELOG-POMS.md).
 6. Adopted Seesaw's corrected default timestamp format (local date-time at second precision, without offset); added round-trip and compatibility tests.
 7. Fixed standalone demo packaging to merge Seesaw provider registrations; see CHANGELOG-POMS.md. Modernization PRs: #304–#308.
 
+8. Automatically enable border/background decorators in legacy form and data-grid screen helpers; preserve form content panes and support per-screen opt-out. SimpleValidation still requires explicit setup.
+
 ## SwingSet 4.0.14 — Unreleased (maintenance branch)
 
 These changes are on the separate 4.0.14-SNAPSHOT branch, not a claim that the SS-4 implementation was ported to SS-5.
