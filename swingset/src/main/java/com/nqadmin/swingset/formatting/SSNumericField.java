@@ -5,13 +5,12 @@
  */
 package com.nqadmin.swingset.formatting;
 
-
 import javax.swing.JFormattedTextField.AbstractFormatterFactory;
 import javax.swing.SwingConstants;
 
 import dev.visdb.seesaw.formatting.SsFormat;
-import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 import dev.visdb.seesaw.formatting.SsNumericField;
+import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 
 /** SwingSet 4 numeric field backed by SeeSaw formatters. */
 @SuppressWarnings("serial")
@@ -35,33 +34,40 @@ public class SSNumericField extends SSFormattedTextField {
   public SSNumericField(AbstractFormatterFactory factory) {
     super(factory);
     super.setHorizontalAlignment(SwingConstants.RIGHT);
+    SSNumberFormatters.applyDigits(this);
   }
 
   /** @return maximum fraction digits */
   public int getDecimals() {
-    return SSNumberFormatters.getFractionDigits(super.getFormatterFactory());
+    return SSNumberFormatters.getFractionDigits(this);
   }
 
   /** @return maximum integer digits */
   public int getPrecision() {
-    return SSNumberFormatters.getIntegerDigits(super.getFormatterFactory());
+    return SSNumberFormatters.getIntegerDigits(this);
   }
 
   /** Sets maximum fraction digits. */
   public void setDecimals(int decimals) {
-    this.decimals = decimals;
-    resetFormatterFactory();
+    if (!SSNumberFormatters.setDigits(this, false, decimals)) {
+      this.decimals = decimals < 0 ? null : decimals;
+      resetFormatterFactory();
+    }
   }
 
   /** Sets maximum integer digits. */
   public void setPrecision(int precision) {
-    this.precision = precision;
-    resetFormatterFactory();
+    if (!SSNumberFormatters.setDigits(this, true, precision)) {
+      this.precision = precision < 0 ? null : precision;
+      resetFormatterFactory();
+    }
   }
 
   private void resetFormatterFactory() {
     super.setFormatterFactory(
         SsNumericField.createFormatterFactory(SsFormat.CUSTOM, precision, decimals));
+    SSNumberFormatters.applyDigits(this);
+    decorate();
   }
 
   /** Clear to null when allowed, otherwise to zero, as in SeeSaw NumberField. */
@@ -70,7 +76,14 @@ public class SSNumericField extends SSFormattedTextField {
     SSNumberFormatters.cleanField(this);
   }
 
-  /** Retain SeeSaw's formatted-number null validation. */
+  /** Reapply display formatting when the bound column metadata changes. */
+  @Override
+  public void metadataChange() {
+    super.metadataChange();
+    SSNumberFormatters.applyDigits(this);
+  }
+
+  /** Validate nullability and digit limits using SeeSaw's severity API. */
   @Override
   public ValidationCheck componentValidate() {
     ValidationCheck check = super.componentValidate();
