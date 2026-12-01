@@ -5,7 +5,6 @@
  */
 package com.nqadmin.swingset.formatting;
 
-import java.text.NumberFormat;
 import java.util.Locale;
 
 import javax.swing.JFormattedTextField.AbstractFormatterFactory;
@@ -13,6 +12,7 @@ import javax.swing.SwingConstants;
 
 import dev.visdb.seesaw.formatting.SsCurrencyField;
 import dev.visdb.seesaw.formatting.SsFormat;
+import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 
 /** SwingSet 4 currency field backed by SeeSaw formatters. */
 @SuppressWarnings("serial")
@@ -52,14 +52,12 @@ public class SSCurrencyField extends SSFormattedTextField {
 
   /** @return maximum fraction digits */
   public int getDecimals() {
-    return SSNumberFormatters.getParameter(super.getFormatterFactory(),
-        NumberFormat::getMaximumFractionDigits);
+    return SSNumberFormatters.getFractionDigits(super.getFormatterFactory());
   }
 
   /** @return maximum integer digits */
   public int getPrecision() {
-    return SSNumberFormatters.getParameter(super.getFormatterFactory(),
-        NumberFormat::getMaximumIntegerDigits);
+    return SSNumberFormatters.getIntegerDigits(super.getFormatterFactory());
   }
 
   /** Sets maximum fraction digits. */
@@ -87,7 +85,8 @@ public class SSCurrencyField extends SSFormattedTextField {
 
   /** Retain SeeSaw's formatted-number null validation. */
   @Override
-  public boolean componentValidate() {
-    return SSNumberFormatters.validate(this);
+  public ValidationCheck componentValidate() {
+    ValidationCheck check = super.componentValidate();
+    return check.isError() ? check : check.worse(SSNumberFormatters.validate(this));
   }
 }

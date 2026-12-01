@@ -4,12 +4,12 @@
  */
 package com.nqadmin.swingset.formatting;
 
-import java.text.NumberFormat;
 
 import javax.swing.JFormattedTextField.AbstractFormatterFactory;
 import javax.swing.SwingConstants;
 
 import dev.visdb.seesaw.formatting.SsFormat;
+import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 import dev.visdb.seesaw.formatting.SsIntegerField;
 
 /** SwingSet 4 integer field backed by SeeSaw's integer formatter factory. */
@@ -33,8 +33,7 @@ public class SSIntegerField extends SSFormattedTextField {
 
   /** @return the formatter's maximum integer digits, or -1 if unavailable */
   public int getPrecision() {
-    return SSNumberFormatters.getParameter(super.getFormatterFactory(),
-        NumberFormat::getMaximumIntegerDigits);
+    return SSNumberFormatters.getIntegerDigits(super.getFormatterFactory());
   }
 
   /** Sets the maximum number of integer digits using SeeSaw's integer factory. */
@@ -50,7 +49,8 @@ public class SSIntegerField extends SSFormattedTextField {
 
   /** Retain SeeSaw's formatted-number null validation. */
   @Override
-  public boolean componentValidate() {
-    return SSNumberFormatters.validate(this);
+  public ValidationCheck componentValidate() {
+    ValidationCheck check = super.componentValidate();
+    return check.isError() ? check : check.worse(SSNumberFormatters.validate(this));
   }
 }

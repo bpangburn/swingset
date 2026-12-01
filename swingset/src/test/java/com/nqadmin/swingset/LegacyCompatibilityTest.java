@@ -248,13 +248,13 @@ class LegacyCompatibilityTest {
         field.setAllowNull(false);
         field.cleanField();
         assertEquals(0, ((Number) field.getValue()).intValue());
-        assertTrue(field.componentValidate());
+        assertTrue(field.componentValidate().isOk());
         field.setAllowNull(true);
         field.cleanField();
         assertNull(field.getValue());
-        assertTrue(field.componentValidate());
+        assertTrue(field.componentValidate().isOk());
         field.setAllowNull(false);
-        assertFalse(field.componentValidate());
+        assertTrue(field.componentValidate().isError());
       }
     });
   }
@@ -281,6 +281,14 @@ class LegacyCompatibilityTest {
       SSCurrencyField currency = new SSCurrencyField(12, 3);
       assertEquals(12, currency.getPrecision());
       assertEquals(3, currency.getDecimals());
+      currency.setPrecision(10);
+      assertEquals(10, currency.getPrecision());
+      assertEquals(3, currency.getDecimals());
+      currency.setDecimals(2);
+      assertEquals(10, currency.getPrecision());
+      assertEquals(2, currency.getDecimals());
+      assertEquals(-1, new SSNumericField().getPrecision());
+      assertEquals(-1, new SSIntegerField().getPrecision());
     });
   }
 
@@ -444,13 +452,13 @@ class LegacyCompatibilityTest {
       field.setAllowNull(false);
       field.cleanField();
       assertEquals(0, ((Number) field.getValue()).intValue());
-      assertTrue(field.componentValidate());
+      assertTrue(field.componentValidate().isOk());
       field.setAllowNull(true);
       field.cleanField();
       assertNull(field.getValue());
-      assertTrue(field.componentValidate());
+      assertTrue(field.componentValidate().isOk());
       field.setAllowNull(false);
-      assertFalse(field.componentValidate());
+      assertTrue(field.componentValidate().isError());
 
       javax.swing.text.NumberFormatter formatter = new javax.swing.text.NumberFormatter(
           java.text.NumberFormat.getIntegerInstance());
