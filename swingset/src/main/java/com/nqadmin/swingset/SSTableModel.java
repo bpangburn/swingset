@@ -42,6 +42,14 @@
  * ****************************************************************************/
 package com.nqadmin.swingset;
 
+import java.sql.SQLException;
+
+import javax.sql.RowSet;
+import javax.sql.rowset.JdbcRowSet;
+
+import dev.visdb.seesaw.navigate.RowsModel;
+import dev.visdb.seesaw.table.SsDataGridAdapter;
+import dev.visdb.seesaw.table.SsDataGridHandler;
 import dev.visdb.seesaw.table.SsTableModel;
 
 /**
@@ -49,7 +57,48 @@ import dev.visdb.seesaw.table.SsTableModel;
  */
 @SuppressWarnings("serial")
 public class SSTableModel extends SsTableModel {
+  private transient RowSet rows;
+  private final transient SsDataGridHandler defaultHandler = new SsDataGridAdapter() {
+    @Override
+    public void performPostInsertOps(int row) {
+      // Some connected RowSets (including H2) do not see their own inserts.
+      // Never re-execute a disconnected RowSet or discard its pending edits.
+      if (rows instanceof JdbcRowSet jdbc) {
+        try {
+          if (!jdbc.absolute(row + 1))
+            jdbc.execute();
+        } catch (SQLException ex) {
+          // The insert already succeeded. Do not prompt the caller to retry it.
+          System.getLogger(SSTableModel.class.getName()).log(System.Logger.Level.ERROR,
+              "Row inserted, but the grid could not refresh its query.", ex);
+        }
+      }
+    }
+  };
+
+  /** SwingSet 4 applications can insert without registering a handler. */
+  public SSTableModel() {
+    super.setSsDataGridHandler(defaultHandler);
+  }
+
+  /** Keep the default handler bound to the same RowSet as the table. */
+  @Override
+  public void setRowsModel(RowsModel model) {
+    rows = model.getRowSet();
+    super.setRowsModel(model);
+  }
+
+  /**
+   * Install an application handler or restore the legacy default with null.
+   * Custom handlers are responsible for refreshing their own query after insertion.
+   */
+  @Override
+  public void setSsDataGridHandler(SsDataGridHandler handler) {
+    super.setSsDataGridHandler(handler == null ? defaultHandler : handler);
+  }
+
+  /** SwingSet 4 spelling of {@link #setSsDataGridHandler}. */
   public void setSSDataGridHandler(SSDataGridHandler dataGridHandler) {
-    super.setSsDataGridHandler(dataGridHandler);
+    setSsDataGridHandler(dataGridHandler);
   }
 }
