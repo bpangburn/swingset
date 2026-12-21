@@ -18,6 +18,7 @@ import javax.swing.JFormattedTextField.AbstractFormatterFactory;
 import javax.swing.text.DefaultFormatterFactory;
 import javax.swing.text.NumberFormatter;
 
+import dev.visdb.seesaw.datasources.ColumnInfo;
 import dev.visdb.seesaw.datasources.RowSetOps;
 import dev.visdb.seesaw.formatting.NumberField;
 import dev.visdb.seesaw.formatting.SsNumberFormatter;
@@ -35,21 +36,32 @@ final class SSNumberFormatters {
 
   // Keep application limits separate from database limits. SeeSaw's public
   // ValidationCheck API handles severity, decoration and write eligibility.
-  private record Limits(Integer integerDigits, Integer fractionDigits) {
+  private record Limits(Integer integerDigits, Integer fractionDigits,
+                        Integer significantDigits, RoundingMode rounding) {
     private static final Limits NONE = new Limits(null, null);
+
+    Limits(Integer integerDigits, Integer fractionDigits) {
+      this(integerDigits, fractionDigits, null, null);
+    }
+
+    static Limits from(ColumnInfo info) {
+      return new Limits(info.integerDigits().orElse(null), info.fractionDigits().orElse(null),
+          info.significantDigits().orElse(null), info.rounding().orElse(null));
+    }
+
+    String roundingText() {
+      if (rounding == null)
+        return "DB may round";
+      return rounding == RoundingMode.DOWN ? "DB truncates" : "DB rounds";
+    }
   }
 
   private static Limits columnLimits(SSFormattedTextField field) {
-    if (field.getRowSet() == null || field.getColumnName() == null)
+    if (field.getRowSet() == null || field.getColumnName() == null || field.getColumnIndex() <= 0)
       return Limits.NONE;
-    JDBCType type = field.getColumnJDBCType();
-    if (type != JDBCType.DECIMAL && type != JDBCType.NUMERIC)
-      return Limits.NONE;
-    var precision = RowSetOps.getPrecision(field.getRowSet(), field.getColumnName());
-    var scale = RowSetOps.getScale(field.getRowSet(), field.getColumnName());
-    return precision.isPresent() && scale.isPresent()
-        ? new Limits(Math.max(0, precision.get() - scale.get()), scale.get())
-        : Limits.NONE;
+    return RowSetOps.columnInfo(field.getRowSet(), field.getColumnIndex())
+        .filter(info -> info.type() == JDBCType.DECIMAL || info.type() == JDBCType.NUMERIC)
+        .map(Limits::from).orElse(Limits.NONE);
   }
 
   private static SsNumberFormatter editFormatter(AbstractFormatterFactory factory) {
@@ -88,8 +100,25 @@ final class SSNumberFormatters {
     if (error != null)
       return ValidationCheck.error(field.getDisplayColumnName() + ": " + error);
     String warning = digitError(number, new Limits(null, column.fractionDigits()));
+    // Rounding can carry into the integer part, e.g. 999.995 in NUMERIC(5,2).
+    // Check the predicted result without changing the value sent to the driver.
+    if (warning != null && column.rounding() != null) {
+      if (column.rounding() == RoundingMode.UNNECESSARY)
+        return ValidationCheck.error(field.getDisplayColumnName() + ": " + warning);
+      BigDecimal rounded = number.setScale(column.fractionDigits(), column.rounding());
+      String overflow = digitError(rounded, new Limits(column.integerDigits(), null));
+      if (overflow != null)
+        return ValidationCheck.error(field.getDisplayColumnName() + ": " + overflow
+            + " after rounding");
+    }
+    if (warning == null && column.significantDigits() != null && number.signum() != 0) {
+      int digits = number.stripTrailingZeros().precision();
+      if (digits > column.significantDigits())
+        warning = digits + " significant digits, max " + column.significantDigits();
+    }
     return warning == null ? ValidationCheck.OK
-        : ValidationCheck.warning(field.getDisplayColumnName() + ": " + warning + "; DB rounds");
+        : ValidationCheck.warning(field.getDisplayColumnName() + ": " + warning
+            + "; " + column.roundingText());
   }
 
   private static BigDecimal decimalValue(Object value) {
@@ -214,10 +243,13 @@ final class SSNumberFormatters {
   }
 
   private static int getParameter(AbstractFormatterFactory factory, ToIntFunction<NumberFormat> parameter) {
-    if (factory instanceof DefaultFormatterFactory defaults
-        && defaults.getEditFormatter() instanceof NumberFormatter formatter
-        && formatter.getFormat() instanceof NumberFormat format) {
-      return parameter.applyAsInt(format);
+    if (factory instanceof DefaultFormatterFactory defaults) {
+      AbstractFormatter edit = defaults.getEditFormatter();
+      if (edit == null)
+        edit = defaults.getDefaultFormatter();
+      if (edit instanceof NumberFormatter formatter
+          && formatter.getFormat() instanceof NumberFormat format)
+        return parameter.applyAsInt(format);
     }
     return -1;
   }

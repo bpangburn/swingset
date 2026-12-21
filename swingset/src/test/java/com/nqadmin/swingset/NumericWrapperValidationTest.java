@@ -24,6 +24,8 @@ import com.nqadmin.swingset.formatting.SSIntegerField;
 import com.nqadmin.swingset.formatting.SSNumericField;
 import com.nqadmin.swingset.utils.SSUtils;
 
+import dev.visdb.seesaw.datasources.DbSupport;
+import dev.visdb.seesaw.datasources.products.DbSupportFactory;
 import dev.visdb.seesaw.formatting.SsFormat;
 import dev.visdb.seesaw.formatting.SsNumericField;
 import dev.visdb.seesaw.navigate.RowsModel;
@@ -131,36 +133,61 @@ class NumericWrapperValidationTest {
   void databaseLimitsWarnForScaleAndRejectIntegerOverflow() throws Exception {
     try (var connection = DriverManager.getConnection("jdbc:h2:mem:numeric_wrapper");
          var statement = connection.createStatement()) {
-      statement.execute("CREATE TABLE amounts (id INTEGER PRIMARY KEY, amount NUMERIC(5,2))");
-      statement.execute("INSERT INTO amounts VALUES (1, 123.45)");
+      statement.execute("CREATE TABLE amounts (id INTEGER PRIMARY KEY,"
+          + " amount NUMERIC(5,2), rate DECFLOAT(4))");
+      statement.execute("INSERT INTO amounts VALUES (1, 123.45, 1.25)");
       var rowSet = new JdbcRowSetImpl(connection);
-      rowSet.setCommand("SELECT id, amount FROM amounts");
+      rowSet.setCommand("SELECT id, amount, rate FROM amounts");
       rowSet.execute();
       var field = new SSNumericField[1];
       var model = new RowsModel[1];
+      var rate = new SSNumericField[1];
+      DbSupport previous = SSUtils.getOption(DbSupport.class);
       try {
+        DbSupportFactory.setDbSupportGlobalOption(connection);
         SwingUtilities.invokeAndWait(() -> {
           field[0] = new SSNumericField();
           model[0] = SSUtils.findRowsModel(rowSet);
           model[0].bind(field[0], "amount");
+          rate[0] = new SSNumericField();
+          model[0].bind(rate[0], "rate");
         });
         SwingUtilities.invokeAndWait(() -> {
           var numeric = field[0];
           assertEquals(3, numeric.getPrecision());
           assertEquals(2, numeric.getDecimals());
+          assertEquals(-1, rate[0].getPrecision());
+          assertEquals(-1, rate[0].getDecimals());
+          rate[0].setValue(decimal("0.0012345"));
+          assertTrue(rate[0].componentValidate().isWarning());
+          assertTrue(rate[0].componentValidate().msg().contains("5 significant digits"));
+          rate[0].setValue(decimal("0.0012340"));
+          assertTrue(rate[0].componentValidate().isOk());
           numeric.setValue(decimal("1234.5"));
           assertTrue(numeric.componentValidate().isError());
           assertTrue(model[0].hasError(numeric));
         });
         SwingUtilities.invokeAndWait(() -> {
           var numeric = field[0];
-          numeric.setValue(decimal("1.234"));
+          numeric.setValue(decimal("-999.995"));
+          assertTrue(numeric.componentValidate().isError());
+          assertTrue(numeric.componentValidate().msg().contains("after rounding"));
+          numeric.setValue(decimal("1.235"));
           ValidationCheck warning = numeric.componentValidate();
           assertTrue(warning.isWarning(), warning.toString());
           assertFalse(model[0].hasError(numeric));
           assertTrue(numeric.allValidate().isValid());
           assertTrue(numeric.allValidate().hasWarning());
-          assertEquals(decimal("1.234"), numeric.getValue());
+          assertEquals(decimal("1.235"), numeric.getValue());
+          model[0].commit();
+        });
+        try (var result = statement.executeQuery("SELECT amount, rate FROM amounts WHERE id = 1")) {
+          assertTrue(result.next());
+          assertEquals(decimal("1.24"), result.getBigDecimal(1));
+          assertEquals(0, decimal("0.001234").compareTo(result.getBigDecimal(2)));
+        }
+        SwingUtilities.invokeAndWait(() -> {
+          var numeric = field[0];
           numeric.setValue(decimal("1.23"));
           assertTrue(numeric.componentValidate().isOk());
           assertFalse(model[0].hasError(numeric));
@@ -172,6 +199,7 @@ class NumericWrapperValidationTest {
       } finally {
         SwingUtilities.invokeAndWait(() -> {});
         SwingUtilities.invokeAndWait(() -> {});
+        SSUtils.setOption(DbSupport.class, previous);
       }
     }
   }
