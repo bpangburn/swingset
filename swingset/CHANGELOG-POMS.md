@@ -7,6 +7,10 @@ Latest non-beta versions were originally determined based on review of
 
 Starting with SwingSet 4.0.11, POM updates are tracked in this separate file.
 
+## SwingSet 4.0.15 — Unreleased
+
+1. Set the parent, core and demo Maven versions to `4.0.15-SNAPSHOT`; no dependency or Java baseline changes.
+
 ## SwingSet 4.0.14 — Unreleased
 
 ### Maven and dependency maintenance
