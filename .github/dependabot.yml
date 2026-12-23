@@ -79,6 +79,43 @@ updates:
           - minor
           - patch
 
+  # SwingSet 4.0.15 compatibility line; retain the Java 8 baseline.
+  - package-ecosystem: maven
+    directory: /
+    target-branch: 4.0.15-SNAPSHOT
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # JUnit 5 remains the test framework while Java 8 is supported.
+    ignore:
+      - dependency-name: "org.junit.jupiter:junit-jupiter"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      maven-build-tools:
+        applies-to: version-updates
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.codehaus.mojo:versions-maven-plugin"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: 4.0.15-SNAPSHOT
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      routine-actions:
+        applies-to: version-updates
+        patterns:
+          - "actions/*"
+        update-types:
+          - minor
+          - patch
+
   # SeeSaw wrapper: frgaal compiles Java 25 sources to Java 17 target.
   - package-ecosystem: maven
     directory: /
