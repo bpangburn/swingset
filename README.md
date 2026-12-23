@@ -29,11 +29,11 @@ SwingSet supplies a default insert handler when the application omits one or cle
 
 ## Quick build
 
-Use JDK 25 and Maven 3.9.6 or newer. Build SeeSaw locally first. The following revision supplies the 0.5.2 artifacts tested with this branch. Newer revisions may use the same Maven version.
+Use JDK 25 and Maven 3.9.6 or newer (CI uses 3.9.16). Until SeeSaw 0.5.2 is published, build SeeSaw locally first. CI builds the required SeeSaw modules at a fixed upstream commit on every run; see [the build setup action](.github/actions/setup-wrapper-build/action.yml) for the pin. The full local build below also produces the contributed database-support samples for jGAS testing. Newer SeeSaw revisions may use the same Maven version.
 
 ```bash
 git clone https://github.com/visdb-dev/seesaw.git
-git -C seesaw checkout --detach 9053ee67fa1413d53227ea9d86c5f306ed5b4343
+git -C seesaw checkout --detach 062de97ffc0e38c77b26209c078b13a1fee5b324
 (cd seesaw && mvn -B -ntp -DskipTests -Dmaven.javadoc.skip=true clean install)
 
 git clone --branch SS-5-WRAPPER https://github.com/bpangburn/swingset.git
