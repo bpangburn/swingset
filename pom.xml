@@ -54,7 +54,7 @@
 		<version.raelity-lib>2.0.0</version.raelity-lib>
 		<version.logman>2.3.1</version.logman>
                 <!--        Test -->
-		<version.junit-jupiter>5.14.4</version.junit-jupiter>
+		<version.junit-jupiter>5.14.5</version.junit-jupiter>
 
 		<!-- Plugins -->
 		<version.versions-maven-plugin>2.25.3</version.versions-maven-plugin>
