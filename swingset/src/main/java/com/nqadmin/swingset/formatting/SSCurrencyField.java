@@ -47,34 +47,41 @@ public class SSCurrencyField extends SSFormattedTextField {
   public SSCurrencyField(AbstractFormatterFactory factory) {
     super(factory);
     super.setHorizontalAlignment(SwingConstants.RIGHT);
+    SSNumberFormatters.applyDigits(this);
     super.setValue(Double.valueOf(0.0));
   }
 
   /** @return maximum fraction digits */
   public int getDecimals() {
-    return SSNumberFormatters.getFractionDigits(super.getFormatterFactory());
+    return SSNumberFormatters.getFractionDigits(this);
   }
 
   /** @return maximum integer digits */
   public int getPrecision() {
-    return SSNumberFormatters.getIntegerDigits(super.getFormatterFactory());
+    return SSNumberFormatters.getIntegerDigits(this);
   }
 
   /** Sets maximum fraction digits. */
   public void setDecimals(int decimals) {
-    this.decimals = decimals;
-    resetFormatterFactory();
+    if (!SSNumberFormatters.setDigits(this, false, decimals)) {
+      this.decimals = decimals < 0 ? null : decimals;
+      resetFormatterFactory();
+    }
   }
 
   /** Sets maximum integer digits. */
   public void setPrecision(int precision) {
-    this.precision = precision;
-    resetFormatterFactory();
+    if (!SSNumberFormatters.setDigits(this, true, precision)) {
+      this.precision = precision < 0 ? null : precision;
+      resetFormatterFactory();
+    }
   }
 
   private void resetFormatterFactory() {
     super.setFormatterFactory(SsCurrencyField.createFormatterFactory(
         SsFormat.CUSTOM, precision, decimals, editorLocale, displayLocale));
+    SSNumberFormatters.applyDigits(this);
+    decorate();
   }
 
   /** Clear to null when allowed, otherwise to zero, as in SeeSaw NumberField. */
@@ -83,7 +90,14 @@ public class SSCurrencyField extends SSFormattedTextField {
     SSNumberFormatters.cleanField(this);
   }
 
-  /** Retain SeeSaw's formatted-number null validation. */
+  /** Reapply display formatting when the bound column metadata changes. */
+  @Override
+  public void metadataChange() {
+    super.metadataChange();
+    SSNumberFormatters.applyDigits(this);
+  }
+
+  /** Validate nullability and digit limits using SeeSaw's severity API. */
   @Override
   public ValidationCheck componentValidate() {
     ValidationCheck check = super.componentValidate();
