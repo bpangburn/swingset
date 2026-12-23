@@ -43,6 +43,7 @@
 package com.nqadmin.swingset.utils;
 
 import java.awt.Container;
+import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.List;
@@ -53,6 +54,8 @@ import javax.sql.RowSet;
 import javax.sql.rowset.CachedRowSet;
 
 import dev.visdb.seesaw.datasources.DbSupport;
+import dev.visdb.seesaw.datasources.products.DbSupportBase;
+import dev.visdb.seesaw.datasources.products.DbSupportFactory;
 import dev.visdb.seesaw.navigate.RowsModel;
 import dev.visdb.seesaw.utils.SsComponent;
 import dev.visdb.seesaw.utils.SsUtils;
@@ -68,6 +71,30 @@ public class SSUtils {
   /** Initialize the SwingSet runtime once, before creating Swing components. */
   public static void init() {
     dev.visdb.seesaw.SeeSaw.init();
+  }
+
+  /**
+   * Configure database-specific support using an existing application connection.
+   * Call after {@link #init()} and before constructing database-bound screens.
+   * SeeSaw retains the connection for shared database operations; the application
+   * owns its lifecycle. Individual RowSets still use their own connections.
+   * A subsequent successful call replaces the current database support.
+   * @param connection an open application connection
+   * @throws SQLException if the connection is null, closed, cannot be inspected,
+   *         or has no matching database-specific provider
+   * @throws IllegalStateException if a provider rejects an unsupported server
+   */
+  public static void setDatabaseConnection(Connection connection) throws SQLException {
+    if (connection == null || connection.isClosed()) {
+      throw new SQLException("An open database connection is required.");
+    }
+    DbSupport support = DbSupportFactory.createDbSupport(connection);
+    if (support == null || support.getClass() == DbSupportBase.class) {
+      throw new SQLException("No database-specific SeeSaw support for "
+          + connection.getMetaData().getDatabaseProductName()
+          + "; check the DbSupport provider and classpath.");
+    }
+    setOption(DbSupport.class, support);
   }
 
   /** Configure the decorator style before constructing screens. */
