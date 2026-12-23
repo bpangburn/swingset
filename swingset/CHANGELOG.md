@@ -7,6 +7,10 @@ Maven, and plugin version changes beginning with SwingSet 4.0.11 are tracked sep
 in [`CHANGELOG-POMS.md`](CHANGELOG-POMS.md).
 
 
+## SwingSet 4.0.15 — Unreleased
+
+1. Add `SSUtils.init()` and `SSUtils.setDatabaseConnection(Connection)` for source compatibility with SwingSet 5. No global connection is retained by SwingSet 4.
+
 ## SwingSet 4.0.14 — Unreleased
 
 1. Fixed clipboard paste into SQL DATE cells to accept `mm/dd/yyyy` using the existing `SSTableModel` date conversion helper ([#294](https://github.com/bpangburn/swingset/pull/294)).

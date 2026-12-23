@@ -37,6 +37,8 @@
  * ****************************************************************************/
 package com.nqadmin.swingset.utils;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -51,6 +53,27 @@ import org.apache.logging.log4j.util.StackLocatorUtil;
  */
 public class SSUtils {
 	private SSUtils() {}
+
+	/**
+	 * Initialize SwingSet before creating Swing components.
+	 * No initialization is required in SwingSet 4.
+	 * Provided for source compatibility with SwingSet 5.
+	 */
+	public static void init() {}
+
+	/**
+	 * Configure the application database connection. SwingSet 4 requires no
+	 * global database connection; individual RowSets continue to use their own
+	 * connections. This compatibility method validates but does not retain,
+	 * modify, or close the supplied connection.
+	 * @param connection an open application connection
+	 * @throws SQLException if the connection is null or closed, or cannot be checked
+	 */
+	public static void setDatabaseConnection(Connection connection) throws SQLException {
+		if (connection == null || connection.isClosed()) {
+			throw new SQLException("An open database connection is required.");
+		}
+	}
 
 	/**
 	 * This is similar to LogManager.getLogger(), except that
