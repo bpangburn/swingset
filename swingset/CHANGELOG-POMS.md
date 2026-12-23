@@ -10,6 +10,12 @@ Starting with SwingSet 4.0.11, POM updates are tracked in this separate file.
 ## SwingSet 4.0.15 — Unreleased
 
 1. Set the parent, core and demo Maven versions to `4.0.15-SNAPSHOT`; no dependency or Java baseline changes.
+2. Update test dependency `junit-jupiter`: 5.14.4 → 5.14.5.
+3. Update `versions-maven-plugin`: 2.25.3 → 2.26.0.
+4. Update `maven-surefire-plugin` and `maven-failsafe-plugin`: 3.6.1 → 3.7.0.
+5. Update `dependency-check-maven`: 13.0.0 → 13.1.0 (OWASP profile still requires JDK 11+).
+
+The SwingSet core retains its Java 8 baseline; the demo retains its existing Java requirements.
 
 ## SwingSet 4.0.14 — Unreleased
 

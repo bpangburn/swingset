@@ -72,16 +72,16 @@
     <version.h2>2.5.252</version.h2>
     <version.java-getopt>1.0.13</version.java-getopt>
     <version.raelity-lib>1.2.0</version.raelity-lib>
-    <version.junit-jupiter>5.14.4</version.junit-jupiter>
+    <version.junit-jupiter>5.14.5</version.junit-jupiter>
 
     <!-- Plugins -->
-    <version.versions-maven-plugin>2.25.3</version.versions-maven-plugin>
+    <version.versions-maven-plugin>2.26.0</version.versions-maven-plugin>
     <version.maven-enforcer-plugin>3.7.0</version.maven-enforcer-plugin>
     <version.maven-clean-plugin>3.5.0</version.maven-clean-plugin>
     <version.maven-resources-plugin>3.5.0</version.maven-resources-plugin>
     <version.maven-compiler-plugin>3.16.0</version.maven-compiler-plugin>
-    <version.maven-surefire-plugin>3.6.1</version.maven-surefire-plugin>
-    <version.maven-failsafe-plugin>3.6.1</version.maven-failsafe-plugin>
+    <version.maven-surefire-plugin>3.7.0</version.maven-surefire-plugin>
+    <version.maven-failsafe-plugin>3.7.0</version.maven-failsafe-plugin>
     <version.maven-jar-plugin>3.5.1</version.maven-jar-plugin>
     <version.maven-source-plugin>3.4.0</version.maven-source-plugin>
     <version.maven-javadoc-plugin>3.12.0</version.maven-javadoc-plugin>
@@ -91,7 +91,7 @@
     <version.maven-assembly-plugin>3.8.0</version.maven-assembly-plugin>
 
     <!-- Security -->
-    <version.dependency-check-maven>13.0.0</version.dependency-check-maven>
+    <version.dependency-check-maven>13.1.0</version.dependency-check-maven>
 
     <!-- Sonatype Central Publishing -->
     <version.central-publishing-maven-plugin>0.12.0</version.central-publishing-maven-plugin>
@@ -349,7 +349,7 @@
 	    <plugins>
 	
 	      <!--
-	        OWASP Dependency-Check 11.x/12.x requires Maven to run on JDK 11+.
+	        OWASP Dependency-Check requires Maven to run on JDK 11+.
 	        This does not change SwingSet's Java 8 bytecode target.
 	      -->
 	      <plugin>
