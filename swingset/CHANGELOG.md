@@ -7,7 +7,7 @@ Maven, and plugin version changes beginning with SwingSet 4.0.11 are tracked sep
 in [`CHANGELOG-POMS.md`](CHANGELOG-POMS.md).
 
 
-## SwingSet 5.1.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
+## SwingSet 5.0.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
 
 1. Modernized SwingSet as a compatibility layer over Seesaw 0.5.2; retained legacy component names, formatted-field hierarchy, screen helpers and NQADMIN JdbcRowSetImpl shared-connection support.
 2. Added application initialization and decorator configuration through SSUtils, including decorator panels, global styles and border colors.
