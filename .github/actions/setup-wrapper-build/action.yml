@@ -1,0 +1,48 @@
+name: Set up SwingSet 5 wrapper build
+description: Install the fixed Java/Maven toolchain and build the unreleased SeeSaw dependency
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 25
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '25'
+
+    # Keep the Maven version aligned with the SwingSet 4 CI workflows.
+    - name: Install Maven 3.9.16
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=3.9.16
+        base="https://downloads.apache.org/maven/maven-3/${version}/binaries"
+        archive="$RUNNER_TEMP/apache-maven-${version}-bin.tar.gz"
+        curl --fail --silent --show-error --location "${base}/apache-maven-${version}-bin.tar.gz" -o "$archive"
+        curl --fail --silent --show-error --location "${base}/apache-maven-${version}-bin.tar.gz.sha512" -o "$archive.sha512"
+        expected="$(tr -d '[:space:]' < "$archive.sha512")"
+        echo "$expected  $archive" | sha512sum --check --status
+        tar -xzf "$archive" -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/apache-maven-${version}/bin" >> "$GITHUB_PATH"
+
+    # Temporary until SeeSaw 0.5.2 is published. Do not enable Maven caching
+    # while different unpublished revisions can share the same coordinates.
+    # Keep the source outside the SwingSet workspace and build before CodeQL
+    # initialization so CodeQL analyzes SwingSet, not the upstream checkout.
+    - name: Install pinned SeeSaw 0.5.2 dependencies
+      shell: bash
+      env:
+        SEESAW_REF: 062de97ffc0e38c77b26209c078b13a1fee5b324
+      run: |
+        set -euo pipefail
+        java -version
+        mvn -version
+        source_dir="$(mktemp -d "$RUNNER_TEMP/seesaw.XXXXXX")"
+        trap 'rm -rf -- "$source_dir"' EXIT
+        git -C "$source_dir" init --quiet
+        git -C "$source_dir" fetch --quiet --depth 1 https://github.com/visdb-dev/seesaw.git "$SEESAW_REF"
+        git -C "$source_dir" checkout --quiet --detach FETCH_HEAD
+        test "$(git -C "$source_dir" rev-parse HEAD)" = "$SEESAW_REF"
+        echo "Building SeeSaw at $SEESAW_REF"
+        mvn -B -ntp -f "$source_dir/pom.xml" -DskipTests -Dmaven.javadoc.skip=true \
+          -pl seesaw,contrib/simplevalidation,contrib/lgooddatepicker -am clean install

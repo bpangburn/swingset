@@ -1,10 +1,12 @@
 name: Maven Build (SS-5-WRAPPER)
 
-# Temporary manual-only workflow while dev.visdb.seesaw:seesaw:0.5.2
-# is not published to Maven Central. Restore push/PR triggers after release.
-# Manual runs currently fail at dependency resolution; this is expected.
+# Build from a pinned SeeSaw source revision until 0.5.2 is published.
 on:
   workflow_dispatch:
+  push:
+    branches: [SS-5-WRAPPER]
+  pull_request:
+    branches: [SS-5-WRAPPER]
 
 permissions:
   contents: read
@@ -22,18 +24,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v6
         with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
+          persist-credentials: false
 
-      - name: Verify toolchain
-        run: |
-          java -version
-          mvn -version
+      - name: Set up toolchain and SeeSaw
+        uses: ./.github/actions/setup-wrapper-build
 
       # frgaal compiles Java 25 source to the configured Java 17 target.
       # Running this build on JDK 17 would not exercise the intended compiler.

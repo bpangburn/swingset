@@ -19,68 +19,49 @@ The first runs of PR #275 failed during dependency resolution because
 `dev.visdb.seesaw:seesaw:jar:0.5.2` was not yet available in Maven Central.
 That failure did not establish that the wrapper's source compiles or fails.
 
-## 2. Re-enable Maven and CodeQL automation after SeeSaw 0.5.2 is available
+## 2. Maven and CodeQL automation
 
-The following workflows exist but are **manual-only** until publication:
+The workflows run on pushes and pull requests targeting SS-5-WRAPPER and
+can also be dispatched manually:
 
 - `.github/workflows/maven-build.yml` — `mvn -B -ntp clean verify`
 - `.github/workflows/codeql-analysis.yml` — `mvn -B -ntp clean compile`
   followed by CodeQL analysis
 
-Both use Temurin **JDK 25**. To re-enable automatic checks, create a
-**separate, small PR** changing each workflow's `on:` block from:
+Both use Temurin **JDK 25** and Maven 3.9.16 via
+[`.github/actions/setup-wrapper-build/action.yml`](.github/actions/setup-wrapper-build/action.yml).
+Until SeeSaw 0.5.2 is published, the shared action installs the core,
+simplevalidation and lgooddatepicker modules from a pinned upstream commit
+into the job's local Maven repository. No remote publication or credentials
+are required. The source is built before CodeQL initialization and outside
+the SwingSet checkout. Maven dependency caching is intentionally disabled
+while unpublished SeeSaw revisions share the same Maven version.
 
-```yaml
-on:
-  workflow_dispatch:
-```
-
-to:
-
-```yaml
-on:
-  workflow_dispatch:
-  push:
-    branches: [SS-5-WRAPPER]
-  pull_request:
-    branches: [SS-5-WRAPPER]
-```
-
-For CodeQL, optionally also restore the weekly scan:
-
-```yaml
-  schedule:
-    - cron: '0 6 * * 1'
-```
-
-- [ ] First run both workflows manually after the SeeSaw release; resolve
-      any further compilation, test, or CodeQL issues they reveal.
-- [ ] Restore the triggers above and verify a PR-triggered build and a
-      post-merge push build both pass.
-- [ ] Confirm any desired branch protection / required checks are configured
-      after the workflows produce stable results.
+- [ ] Confirm the first PR-triggered build and CodeQL analysis pass; check
+      that the expected tests are executed, not just compiled.
+- [ ] Confirm a post-merge push build passes.
+- [ ] Require the stable Maven check in the SS-5-WRAPPER ruleset; consider
+      also requiring CodeQL after confirming it runs reliably.
+- [ ] After SeeSaw 0.5.2 is published, verify the published artifacts on a
+      clean Maven repository before removing the pinned source installation
+      step, and restore dependency caching if appropriate.
 - [ ] Add a **Java 17 runtime smoke test** using compiled artifacts.
-      Running Maven under JDK 17 is *not* equivalent to compiling Java 25
+      Running Maven under JDK 17 is not equivalent to compiling Java 25
       source with frgaal under JDK 25. Bytecode level 17 does not guarantee
       that dependencies or invoked JDK APIs work on Java 17.
 - [ ] Check the SwingSet/SeeSaw integration and demo behavior.
 
-Do **not** describe an absent check as passing. While workflows are
-manual-only, pull requests do not receive automatic build/CodeQL verification.
-
 ## 3. JUnit 5 versus JUnit 6
 
-**Current setting:** `<version.junit-jupiter>5.14.1</version.junit-jupiter>`
-(see `pom.xml`). Mockito is also used in the test dependency set.
+**Current setting:** JUnit 5 (see `pom.xml`). Mockito is also used in the test dependency set.
 
 **Decision for now:** Remain on JUnit 5. The other maintained SwingSet
-branches (`master` and `4.0.14-SNAPSHOT`) run Java 8 compatibility
+branches (`master`, `4.0.14-SNAPSHOT` and `4.0.15-SNAPSHOT`) run Java 8 compatibility
 checks, so they should continue with JUnit 5 while that testing baseline
 is maintained.
 
 **Potential future migration:** Evaluate JUnit 6 **only on
-`SS-5-WRAPPER`**, once SeeSaw 0.5.2 is available and automated tests
-run reliably. JUnit 6 requires **Java 17+**, which is compatible with
+`SS-5-WRAPPER`**, once automated tests run reliably against the intended SeeSaw 0.5.2 revision. JUnit 6 requires **Java 17+**, which is compatible with
 the wrapper's JDK 25 test environment in principle, but this must be
 validated rather than assumed.
 
