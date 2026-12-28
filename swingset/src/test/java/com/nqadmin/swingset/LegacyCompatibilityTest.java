@@ -34,6 +34,7 @@ import com.nqadmin.swingset.models.SSListItem;
 import com.nqadmin.swingset.utils.SSEnums.Navigation;
 
 import com.nqadmin.swingset.utils.SSUtils;
+import dev.visdb.seesaw.datasources.DbSupport;
 import dev.visdb.seesaw.utils.SsComponent;
 
 class LegacyCompatibilityTest {
@@ -44,8 +45,10 @@ class LegacyCompatibilityTest {
 
   @Test
   void legacyGridReusesExistingRowsModel() throws Exception {
+    DbSupport previous = SSUtils.getOption(DbSupport.class);
     try (var connection = java.sql.DriverManager.getConnection("jdbc:h2:mem:legacy_grid");
          var statement = connection.createStatement()) {
+      SSUtils.setDatabaseConnection(connection);
       statement.execute("CREATE TABLE test_grid (id INTEGER PRIMARY KEY)");
       statement.execute("INSERT INTO test_grid VALUES (1)");
       try {
@@ -69,6 +72,8 @@ class LegacyCompatibilityTest {
         SwingUtilities.invokeAndWait(() -> {});
         SwingUtilities.invokeAndWait(() -> {});
       }
+    } finally {
+      SSUtils.setOption(DbSupport.class, previous);
     }
   }
 
