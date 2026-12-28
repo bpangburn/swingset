@@ -32,7 +32,7 @@ runs:
     - name: Install pinned SeeSaw 0.5.2 dependencies
       shell: bash
       env:
-        SEESAW_REF: 062de97ffc0e38c77b26209c078b13a1fee5b324
+        SEESAW_REF: e4554461e7695bcf39d5b8e6b5e9bd102ed88703
       run: |
         set -euo pipefail
         java -version

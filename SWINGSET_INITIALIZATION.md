@@ -28,16 +28,21 @@ other RowSets or database support still need it.
 
 ## PostgreSQL
 
-The wrapper includes a NetBeans Lookup registration for SeeSaw's PostgreSQL
-sample creator at position 5000. The sample implementation is external:
-add the locally built SeeSaw `dbsupport-0.5.2.jar` from
-`contrib/dbsupport` to the runtime classpath, together with the normal
-SeeSaw runtime dependencies and your PostgreSQL JDBC driver. The sample
-module is not currently published to Maven Central, so this PR does not
-make it a mandatory Maven dependency or copy its source. The earlier
-standalone PostgreSQL registration JAR is no longer needed with this
-wrapper. When upstream publishes a registered PostgreSQL provider, revisit
-this registration and remove the sample JAR from the application.
+SeeSaw now includes and registers its PostgreSQL provider in the core
+`seesaw-0.5.2.jar` (at the upstream revision pinned by wrapper CI).
+Use that build with the normal SeeSaw runtime dependencies and the
+PostgreSQL JDBC driver. Remove the earlier `contrib/dbsupport` sample
+`dbsupport-0.5.2.jar` and any standalone PostgreSQL registration JAR
+from the runtime classpath to avoid competing registrations.
+
+Register the application's connection before constructing bound screens
+or creating a RowsModel. The provider resolves primary keys from native
+PostgreSQL result-set metadata, including column aliases. Do not replace
+JdbcRowSetImpl's actual result-set metadata with a generic copy.
+
+Rebuild both the wrapper and the application against the same SeeSaw
+revision: RowsModel's create and setRowSet signatures gained varargs
+parameters, so previously compiled callers may not be binary compatible.
 
 The common classpath is a migration testing configuration, not a new
 SwingSet 4 dependency requirement. Keep only one version of each dependency

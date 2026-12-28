@@ -52,6 +52,7 @@ import java.util.function.Consumer;
 
 import javax.sql.RowSet;
 import javax.sql.rowset.CachedRowSet;
+import javax.sql.rowset.JoinRowSet;
 
 import dev.visdb.seesaw.datasources.DbSupport;
 import dev.visdb.seesaw.datasources.products.DbSupportBase;
@@ -244,7 +245,10 @@ public class SSUtils {
   // TODO: Could have an array of primary keys, one entry per column.
   //		 Could this be needed for joins?
   public static void setupDefaultPrimaryKeys(SsComponent comp) {
-    SsUtils.setupDefaultPrimaryKeys(comp);
+    RowSet rowSet = comp.getRowSet();
+    if (rowSet instanceof CachedRowSet && !(rowSet instanceof JoinRowSet)) {
+      SsUtils.setupDefaultPrimaryKeys(comp);
+    }
   }
 
   // TODO: keys: should spec catalog/schema?
@@ -272,19 +276,32 @@ public class SSUtils {
 
   public static List<KeyInfo> getPrimaryKeyInfoForTable(RowSet rs, String columnName)
       throws SQLException {
-    return SsUtils.getPrimaryKeyInfoForTable(rs, columnName);
+    return getPrimaryKeyInfoForTable(rs, rs.findColumn(columnName));
   }
   /**
    * Find {@link KeyInfo} for table associated with the specified column.
-   * Starting with the column's RowSet, get the dbMetaData, determine keys.
+   * Use the registered database provider to resolve the column's source table
+   * (including PostgreSQL base-table metadata), then query its primary key.
+   * If the driver cannot identify the source table, return an empty list rather
+   * than guessing. Use the DatabaseMetaData overload with an explicit table
+   * in that case.
    * @param rs
    * @param colIdx
    * @return
    * @throws SQLException
    */
-  // TODO: isKey: lookup specializations for databases to access special result set info.
   public static List<KeyInfo> getPrimaryKeyInfoForTable(RowSet rs, int colIdx) throws SQLException {
-    return SsUtils.getPrimaryKeyInfoForTable(rs, colIdx);
+    DbSupport support = dbSupport();
+    if (!support.reportsTableNames()) {
+      return List.of();
+    }
+    var source = support.tableColumn(rs.getMetaData(), colIdx);
+    if (source.isEmpty()) {
+      return List.of();
+    }
+    var table = source.get();
+    return support.runWithConnection(conn -> getPrimaryKeyInfoForTable(
+        conn.getMetaData(), table.catalog(), table.schema(), table.table()));
   }
 
   ////////////////////////////////////////////////////////////////////////////
