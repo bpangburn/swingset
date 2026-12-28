@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
 import java.sql.DriverManager;
+import java.text.ParseException;
 import java.util.Locale;
 
 import javax.swing.SwingUtilities;
@@ -115,6 +116,42 @@ class NumericWrapperValidationTest {
   }
 
   @Test
+  void localizedCurrencyTextEditRejectsInvalidSuffixAndRecovers() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      // Select Swing's actual edit formatter without requiring a display server.
+      // The verifier below tests the focus-transfer gate, not native focus events.
+      var currency = new SSCurrencyField(3, 2, Locale.GERMANY, Locale.US) {
+        @Override
+        public boolean hasFocus() {
+          return true;
+        }
+      };
+      currency.setValue(decimal("12.34"));
+      assertSame(factory(currency).getEditFormatter(), currency.getFormatter());
+
+      currency.setText("12,34x");
+      assertThrows(ParseException.class, currency::commitEdit);
+      assertFalse(currency.isEditValid());
+      assertFalse(currency.getInputVerifier().verify(currency));
+      assertEquals(decimal("12.34"), currency.getValue());
+
+      currency.setText("12,34567890123456789");
+      assertDoesNotThrow(currency::commitEdit);
+      assertTrue(currency.isEditValid()); // Syntactically valid, but exceeds app scale.
+      assertEquals(decimal("12.34567890123456789"), currency.getValue());
+      assertTrue(currency.componentValidate().isError());
+      assertFalse(currency.getInputVerifier().verify(currency));
+
+      currency.setText("12,30");
+      assertDoesNotThrow(currency::commitEdit);
+      assertEquals(decimal("12.30"), currency.getValue());
+      assertTrue(currency.componentValidate().isOk());
+      assertTrue(currency.getInputVerifier().verify(currency));
+      assertTrue(currency.allValidate().isValid());
+    });
+  }
+
+  @Test
   void plainSwingFormatterIsNotReconfiguredOnConstruction() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       var format = java.text.NumberFormat.getNumberInstance(Locale.US);
@@ -146,7 +183,8 @@ class NumericWrapperValidationTest {
       try {
         DbSupportFactory.setDbSupportGlobalOption(connection);
         SwingUtilities.invokeAndWait(() -> {
-          field[0] = new SSNumericField();
+          field[0] = new SSNumericField(SsNumericField.createFormatterFactory(
+              SsFormat.CUSTOM, null, null, Locale.US));
           model[0] = SSUtils.findRowsModel(rowSet);
           model[0].bind(field[0], "amount");
           rate[0] = new SSNumericField();
@@ -169,15 +207,24 @@ class NumericWrapperValidationTest {
         });
         SwingUtilities.invokeAndWait(() -> {
           var numeric = field[0];
-          numeric.setValue(decimal("-999.995"));
+          // Exercise the document/formatter path as well as programmatic setValue.
+          numeric.setText("-999.995");
+          assertDoesNotThrow(numeric::commitEdit);
           assertTrue(numeric.componentValidate().isError());
           assertTrue(numeric.componentValidate().msg().contains("after rounding"));
-          numeric.setValue(decimal("1.235"));
+          assertFalse(numeric.getInputVerifier().verify(numeric));
+          assertTrue(model[0].hasError(numeric));
+          assertEquals(0, decimal("123.45").compareTo(
+              assertDoesNotThrow(() -> rowSet.getBigDecimal("amount"))));
+
+          numeric.setText("1.235");
+          assertDoesNotThrow(numeric::commitEdit);
           ValidationCheck warning = numeric.componentValidate();
           assertTrue(warning.isWarning(), warning.toString());
           assertFalse(model[0].hasError(numeric));
           assertTrue(numeric.allValidate().isValid());
           assertTrue(numeric.allValidate().hasWarning());
+          assertTrue(numeric.getInputVerifier().verify(numeric));
           assertEquals(decimal("1.235"), numeric.getValue());
           model[0].commit();
         });
