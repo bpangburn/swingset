@@ -38,6 +38,12 @@ public class SSDateField extends SSFormattedTextField {
     super.setValue(new java.util.Date());
   }
 
+  /** Keep database values compatible with legacy Date callers. */
+  @Override
+  public void setValue(Object value) {
+    super.setValue(SSDateTimeFormatters.adaptValue(getFormatterFactory(), value));
+  }
+
   @Override
   public void cleanField() {
     super.setValue(new java.util.Date());

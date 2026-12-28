@@ -43,6 +43,7 @@
 package com.nqadmin.swingset.utils;
 
 import java.awt.Container;
+import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.List;
@@ -51,8 +52,11 @@ import java.util.function.Consumer;
 
 import javax.sql.RowSet;
 import javax.sql.rowset.CachedRowSet;
+import javax.sql.rowset.JoinRowSet;
 
 import dev.visdb.seesaw.datasources.DbSupport;
+import dev.visdb.seesaw.datasources.products.DbSupportBase;
+import dev.visdb.seesaw.datasources.products.DbSupportFactory;
 import dev.visdb.seesaw.navigate.RowsModel;
 import dev.visdb.seesaw.utils.SsComponent;
 import dev.visdb.seesaw.utils.SsUtils;
@@ -68,6 +72,30 @@ public class SSUtils {
   /** Initialize the SwingSet runtime once, before creating Swing components. */
   public static void init() {
     dev.visdb.seesaw.SeeSaw.init();
+  }
+
+  /**
+   * Configure database-specific support using an existing application connection.
+   * Call after {@link #init()} and before constructing database-bound screens.
+   * SeeSaw retains the connection for shared database operations; the application
+   * owns its lifecycle. Individual RowSets still use their own connections.
+   * A subsequent successful call replaces the current database support.
+   * @param connection an open application connection
+   * @throws SQLException if the connection is null, closed, cannot be inspected,
+   *         or has no matching database-specific provider
+   * @throws IllegalStateException if a provider rejects an unsupported server
+   */
+  public static void setDatabaseConnection(Connection connection) throws SQLException {
+    if (connection == null || connection.isClosed()) {
+      throw new SQLException("An open database connection is required.");
+    }
+    DbSupport support = DbSupportFactory.createDbSupport(connection);
+    if (support == null || support.getClass() == DbSupportBase.class) {
+      throw new SQLException("No database-specific SeeSaw support for "
+          + connection.getMetaData().getDatabaseProductName()
+          + "; check the DbSupport provider and classpath.");
+    }
+    setOption(DbSupport.class, support);
   }
 
   /** Configure the decorator style before constructing screens. */
@@ -217,7 +245,10 @@ public class SSUtils {
   // TODO: Could have an array of primary keys, one entry per column.
   //		 Could this be needed for joins?
   public static void setupDefaultPrimaryKeys(SsComponent comp) {
-    SsUtils.setupDefaultPrimaryKeys(comp);
+    RowSet rowSet = comp.getRowSet();
+    if (rowSet instanceof CachedRowSet && !(rowSet instanceof JoinRowSet)) {
+      SsUtils.setupDefaultPrimaryKeys(comp);
+    }
   }
 
   // TODO: keys: should spec catalog/schema?
@@ -245,19 +276,32 @@ public class SSUtils {
 
   public static List<KeyInfo> getPrimaryKeyInfoForTable(RowSet rs, String columnName)
       throws SQLException {
-    return SsUtils.getPrimaryKeyInfoForTable(rs, columnName);
+    return getPrimaryKeyInfoForTable(rs, rs.findColumn(columnName));
   }
   /**
    * Find {@link KeyInfo} for table associated with the specified column.
-   * Starting with the column's RowSet, get the dbMetaData, determine keys.
+   * Use the registered database provider to resolve the column's source table
+   * (including PostgreSQL base-table metadata), then query its primary key.
+   * If the driver cannot identify the source table, return an empty list rather
+   * than guessing. Use the DatabaseMetaData overload with an explicit table
+   * in that case.
    * @param rs
    * @param colIdx
    * @return
    * @throws SQLException
    */
-  // TODO: isKey: lookup specializations for databases to access special result set info.
   public static List<KeyInfo> getPrimaryKeyInfoForTable(RowSet rs, int colIdx) throws SQLException {
-    return SsUtils.getPrimaryKeyInfoForTable(rs, colIdx);
+    DbSupport support = dbSupport();
+    if (!support.reportsTableNames()) {
+      return List.of();
+    }
+    var source = support.tableColumn(rs.getMetaData(), colIdx);
+    if (source.isEmpty()) {
+      return List.of();
+    }
+    var table = source.get();
+    return support.runWithConnection(conn -> getPrimaryKeyInfoForTable(
+        conn.getMetaData(), table.catalog(), table.schema(), table.table()));
   }
 
   ////////////////////////////////////////////////////////////////////////////

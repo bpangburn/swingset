@@ -61,7 +61,7 @@ Long-term project themes include:
 # Release history, newest first
 
 
-## SwingSet 5.1.0-SNAPSHOT — Unreleased
+## SwingSet 5.0.0-SNAPSHOT — Unreleased
 
 The wrapper modernization (#304–#308) delegates component behavior to Seesaw while retaining SwingSet compatibility APIs and the NQADMIN shared-connection RowSet implementation. Highlights include global initialization/decorators, new field and combo wrappers, improved demo and helpers, shared RowsModel binding, timestamp validation, regression coverage and streamlined Maven packaging. See the maintainer and POM changelogs for specifics.
 

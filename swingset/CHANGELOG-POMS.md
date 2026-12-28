@@ -7,7 +7,7 @@ Latest non-beta versions were originally determined based on review of
 
 Starting with SwingSet 4.0.11, POM updates are tracked in this separate file.
 
-## SwingSet 5.1.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
+## SwingSet 5.0.0-SNAPSHOT — Unreleased (SS-5-WRAPPER)
 
 - Seesaw and its SimpleValidation/LGoodDatePicker contributions: 0.5.2 (local upstream build until published).
 - Frgaal 25.0.0; Java source 25, target 17; Maven minimum 3.9.6. Retain Eclipse m2e configuration.
