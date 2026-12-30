@@ -280,6 +280,7 @@ public class SSTableModel extends AbstractTableModel {
 		case Types.BIGINT:
 			return Long.class;
 
+		case Types.REAL:
 		case Types.FLOAT:
 			return Float.class;
 
@@ -414,6 +415,7 @@ public class SSTableModel extends AbstractTableModel {
 			case Types.BIGINT:
 				value = new Long(rowset.getLong(_column + 1));
 				break;
+			case Types.REAL:
 			case Types.FLOAT:
 				value = new Float(rowset.getFloat(_column + 1));
 				break;
@@ -520,6 +522,7 @@ public class SSTableModel extends AbstractTableModel {
 // adding update long support 11-01-2004
 				rowset.updateLong(_column + 1, ((Long) _value));
 				break;
+			case Types.REAL:
 			case Types.FLOAT:
 				rowset.updateFloat(_column + 1, ((Float) _value));
 				break;
@@ -646,6 +649,7 @@ public class SSTableModel extends AbstractTableModel {
 					rowset.updateLong(column.intValue() + 1,
 							((Long) defaultValuesMap.get(column)));
 					break;
+				case Types.REAL:
 				case Types.FLOAT:
 					rowset.updateFloat(column.intValue() + 1,
 							((Float) defaultValuesMap.get(column)));
@@ -787,6 +791,7 @@ public class SSTableModel extends AbstractTableModel {
 				rowset.updateLong(primaryColumn + 1,
 						((Long) dataValue.getPrimaryColumnValue()));
 				break;
+			case Types.REAL:
 			case Types.FLOAT:
 				rowset.updateFloat(primaryColumn + 1,
 						((Float) dataValue.getPrimaryColumnValue()));
@@ -980,6 +985,7 @@ public class SSTableModel extends AbstractTableModel {
 // adding update long support 11-01-2004
 				rowset.updateLong(_column + 1, ((Long) valueCopy));
 				break;
+			case Types.REAL:
 			case Types.FLOAT:
 				rowset.updateFloat(_column + 1, ((Float) valueCopy));
 				break;
