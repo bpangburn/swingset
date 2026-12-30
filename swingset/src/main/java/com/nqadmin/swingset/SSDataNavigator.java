@@ -863,7 +863,7 @@ public class SSDataNavigator extends JPanel {
 		public NavRefreshAction() {
 			super("Refresh");
 			putValue(LARGE_ICON_KEY, new ImageIcon(this.getClass().getClassLoader().getResource("images/refresh.gif")));
-			putValue(SHORT_DESCRIPTION, "Refresh/Reload Current Record");
+			putValue(SHORT_DESCRIPTION, "Refresh/Reload All Records");
 //	        putValue(MNEMONIC_KEY, mnemonic);
 		}
 
