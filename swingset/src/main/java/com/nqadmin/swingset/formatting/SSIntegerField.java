@@ -4,13 +4,12 @@
  */
 package com.nqadmin.swingset.formatting;
 
-
 import javax.swing.JFormattedTextField.AbstractFormatterFactory;
 import javax.swing.SwingConstants;
 
 import dev.visdb.seesaw.formatting.SsFormat;
-import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 import dev.visdb.seesaw.formatting.SsIntegerField;
+import dev.visdb.seesaw.utils.SsComponent.ValidationCheck;
 
 /** SwingSet 4 integer field backed by SeeSaw's integer formatter factory. */
 @SuppressWarnings("serial")
@@ -29,16 +28,21 @@ public class SSIntegerField extends SSFormattedTextField {
   public SSIntegerField(AbstractFormatterFactory factory) {
     super(factory);
     super.setHorizontalAlignment(SwingConstants.RIGHT);
+    SSNumberFormatters.applyDigits(this);
   }
 
   /** @return the formatter's maximum integer digits, or -1 if unavailable */
   public int getPrecision() {
-    return SSNumberFormatters.getIntegerDigits(super.getFormatterFactory());
+    return SSNumberFormatters.getIntegerDigits(this);
   }
 
   /** Sets the maximum number of integer digits using SeeSaw's integer factory. */
   public void setPrecision(int precision) {
-    super.setFormatterFactory(SsIntegerField.createFormatterFactory(SsFormat.CUSTOM, precision));
+    if (!SSNumberFormatters.setDigits(this, true, precision)) {
+      super.setFormatterFactory(SsIntegerField.createFormatterFactory(SsFormat.CUSTOM,
+          precision < 0 ? null : precision));
+      decorate();
+    }
   }
 
   /** Clear to null when allowed, otherwise to zero, as in SeeSaw NumberField. */
@@ -47,7 +51,14 @@ public class SSIntegerField extends SSFormattedTextField {
     SSNumberFormatters.cleanField(this);
   }
 
-  /** Retain SeeSaw's formatted-number null validation. */
+  /** Reapply display formatting when the bound column metadata changes. */
+  @Override
+  public void metadataChange() {
+    super.metadataChange();
+    SSNumberFormatters.applyDigits(this);
+  }
+
+  /** Validate nullability and digit limits using SeeSaw's severity API. */
   @Override
   public ValidationCheck componentValidate() {
     ValidationCheck check = super.componentValidate();
